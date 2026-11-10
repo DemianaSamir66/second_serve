@@ -119,7 +119,7 @@ class WelcomeScreen extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // Google
+
               _AuthButton(
                 label: 'continue_with_google'.tr(),
                 leading: SvgPicture.asset(
@@ -134,6 +134,7 @@ class WelcomeScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: 12),
+
 
               _AuthButton(
                 label: 'continue_with_email'.tr(),
