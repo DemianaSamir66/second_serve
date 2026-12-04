@@ -1,3 +1,4 @@
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -11,14 +12,17 @@ import 'package:second_serve/features/auth/presentation/widgets/individual_signu
 class SignupScreen extends StatefulWidget {
   final VoidCallback? onLogin;
 
-  const SignupScreen({super.key, this.onLogin});
+  const SignupScreen({
+    super.key,
+    this.onLogin,
+  });
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  int _index = 0; // 0 = Individual, 1 = Charity
+  int _index = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +33,12 @@ class _SignupScreenState extends State<SignupScreen> {
       backgroundColor: colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            24,
+            16,
+            24,
+            24,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -43,10 +52,13 @@ class _SignupScreenState extends State<SignupScreen> {
                 'signup_title'.tr(),
                 textAlign: TextAlign.center,
                 style: AppTextStyles.headlineLarge(context).copyWith(
-                  color: isCharity ? colors.primary : colors.textPrimary,
+                  color: isCharity
+                      ? colors.primary
+                      : colors.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
+
               Text(
                 isCharity
                     ? 'signup_subtitle_charity'.tr()
@@ -58,42 +70,50 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
               const SizedBox(height: 20),
 
-              // التبويبين
               Row(
                 children: [
                   _Tab(
                     label: 'signup_tab_individual'.tr(),
                     icon: Icons.person_outline,
                     selected: !isCharity,
-                    onTap: () => setState(() => _index = 0),
+                    onTap: () {
+                      setState(() => _index = 0);
+                    },
                   ),
                   const SizedBox(width: 8),
                   _Tab(
                     label: 'signup_tab_charity'.tr(),
                     icon: Icons.account_balance_outlined,
                     selected: isCharity,
-                    onTap: () => setState(() => _index = 1),
+                    onTap: () {
+                      setState(() => _index = 1);
+                    },
                   ),
                 ],
               ),
               const SizedBox(height: 24),
 
-              // الفورم حسب التبويب
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
                 child: KeyedSubtree(
                   key: ValueKey(_index),
                   child: isCharity
                       ? const CharitySignupForm()
-                      : const IndividualSignupForm(),
+                      : IndividualSignupForm(
+                    onRegister: widget.onLogin,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
 
-              // Or continue with
               Row(
                 children: [
-                  Expanded(child: Divider(color: colors.border, height: 1)),
+                  Expanded(
+                    child: Divider(
+                      color: colors.border,
+                      height: 1,
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
@@ -104,7 +124,12 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                     ),
                   ),
-                  Expanded(child: Divider(color: colors.border, height: 1)),
+                  Expanded(
+                    child: Divider(
+                      color: colors.border,
+                      height: 1,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -116,7 +141,6 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Already have an account? Login
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -162,7 +186,8 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final fg = selected ? colors.onPrimary : colors.textPrimary;
+    final foregroundColor =
+    selected ? colors.onPrimary : colors.textPrimary;
 
     return Expanded(
       child: Material(
@@ -176,7 +201,11 @@ class _Tab extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 18, color: fg),
+                Icon(
+                  icon,
+                  size: 18,
+                  color: foregroundColor,
+                ),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
@@ -184,7 +213,7 @@ class _Tab extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.bodyMedium(context).copyWith(
-                      color: fg,
+                      color: foregroundColor,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

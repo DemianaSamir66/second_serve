@@ -1,3 +1,4 @@
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -6,8 +7,9 @@ import 'package:http/http.dart' as http;
 class ApiConfig {
   ApiConfig._();
 
-  /// إيميوليتر أندرويد: 10.0.2.2 هو اللاب
+  // Android Emulator: للوصول إلى السيرفر الموجود على الكمبيوتر
   static const String baseUrl = 'http://10.0.2.2:3000';
+
   static const Duration timeout = Duration(seconds: 15);
 }
 
@@ -15,7 +17,7 @@ class ApiException implements Exception {
   final String message;
   final int? statusCode;
 
-  /// أخطاء الحقول (validation): اسم الحقل ورسالته
+  // Validation errors: field name and its message
   final Map<String, String> fieldErrors;
 
   const ApiException(
@@ -31,7 +33,7 @@ class ApiException implements Exception {
 class ApiServices {
   ApiServices._();
 
-  /// تسجيل فرد (role = Customer)
+  // Customer Sign Up
   static Future<Map<String, dynamic>> signUpCustomer({
     required String userName,
     required String email,
@@ -47,6 +49,7 @@ class ApiServices {
     });
   }
 
+  // Login
   static Future<Map<String, dynamic>> login({
     required String email,
     required String password,
@@ -57,16 +60,46 @@ class ApiServices {
     });
   }
 
-  static Future<Map<String, dynamic>> resendConfirm({required String email}) {
-    return _post('/auth/resendConfirm', {'email': email});
+  // Resend Email Confirmation
+  static Future<Map<String, dynamic>> resendConfirm({
+    required String email,
+  }) {
+    return _post('/auth/resendConfirm', {
+      'email': email,
+    });
   }
 
-  /// الهيدر المطلوب للطلبات اللي محتاجة تسجيل دخول
+  // Forget Password: send reset link to email
+  static Future<Map<String, dynamic>> forgetPassword({
+    required String email,
+  }) {
+    return _post('/auth/forget', {
+      'email': email,
+    });
+  }
+
+  // Reset Password
+  static Future<Map<String, dynamic>> resetPassword({
+    required String token,
+    required String newPassword,
+    required String cPassword,
+  }) {
+    final encodedToken = Uri.encodeComponent(token);
+
+    return _post('/auth/reset/$encodedToken', {
+      'newPassword': newPassword,
+      'cPassword': cPassword,
+    });
+  }
+
+  // Headers for protected API requests
   static Map<String, String> authHeaders(String token) => {
     'Content-Type': 'application/json',
+    'Accept': 'application/json',
     'Authorization': 'secondServe__ $token',
   };
 
+  // Shared POST request handler
   static Future<Map<String, dynamic>> _post(
       String path,
       Map<String, dynamic> body,
@@ -75,10 +108,14 @@ class ApiServices {
       final response = await http
           .post(
         Uri.parse('${ApiConfig.baseUrl}$path'),
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
         body: jsonEncode(body),
       )
           .timeout(ApiConfig.timeout);
+
       return _handle(response);
     } on TimeoutException {
       throw const ApiException(
@@ -88,26 +125,40 @@ class ApiServices {
       throw const ApiException(
         'Could not connect to the server. Check your connection.',
       );
+    } on FormatException {
+      throw const ApiException(
+        'Invalid server response.',
+      );
     }
   }
 
+  // Handle API response
   static Map<String, dynamic> _handle(http.Response response) {
     Map<String, dynamic> data = {};
+
     try {
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (decoded is Map<String, dynamic>) data = decoded;
-    } catch (_) {}
 
-    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (decoded is Map<String, dynamic>) {
+        data = decoded;
+      }
+    } catch (_) {
+      // Response body is not valid JSON.
+    }
+
+    if (response.statusCode >= 200 &&
+        response.statusCode < 300) {
       return data;
     }
 
     final fieldErrors = <String, String>{};
     final errors = data['error'];
+
     if (errors is List) {
-      for (final e in errors) {
-        if (e is Map && e['field'] != null) {
-          fieldErrors[e['field'].toString()] = (e['message'] ?? '').toString();
+      for (final error in errors) {
+        if (error is Map && error['field'] != null) {
+          fieldErrors[error['field'].toString()] =
+              (error['message'] ?? '').toString();
         }
       }
     }
