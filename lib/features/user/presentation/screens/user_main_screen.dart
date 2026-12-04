@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/constants/app_icons.dart';
+import 'package:second_serve/core/widgets/custom_bottom_nav_bar.dart';
+import 'package:second_serve/features/user/presentation/screens/home/home_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/impact/impact_screen.dart';
+class UserMainScreen extends StatefulWidget {
+  const UserMainScreen({super.key});
+
+  @override
+  State<UserMainScreen> createState() => _UserMainScreenState();
+}
+
+class _UserMainScreenState extends State<UserMainScreen> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _index,
+        children: const [
+          HomeScreen(),
+          ImpactScreen(),
+          Center(child: Text('Notification (coming soon)')),
+          Center(child: Text('My Cart (coming soon)')),
+        ],
+      ),
+      bottomNavigationBar: CustomBottomNavBar(
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
+        items: const [
+          NavItem(icon: AppIcons.home, label: 'Home'),
+          NavItem(icon: AppIcons.impact, label: 'Impact'),
+          NavItem(icon: AppIcons.notification, label: 'Notification'),
+          NavItem(icon: AppIcons.cart, label: 'My Cart'),
+        ],
+      ),
+    );
+  }
+}

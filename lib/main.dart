@@ -5,6 +5,7 @@ import 'package:second_serve/core/routes/app_router.dart';
 import 'package:second_serve/core/theme/app_theme.dart';
 import 'package:second_serve/core/theme/theme_controller.dart';
 
+import 'package:second_serve/features/user/presentation/screens/user_main_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -43,8 +44,16 @@ class SecondServeApp extends StatelessWidget {
           locale: context.locale,
           supportedLocales: context.supportedLocales,
           localizationsDelegates: context.localizationDelegates,
-          initialRoute: AppRouter.splash,
+         // initialRoute: AppRouter.splash,
+         //  routes: AppRouter.routes,
+
+          onGenerateInitialRoutes: (_) => [
+            MaterialPageRoute(builder: (_) => const UserMainScreen()),
+          ],
           routes: AppRouter.routes,
+
+
+
         );
       },
     );
