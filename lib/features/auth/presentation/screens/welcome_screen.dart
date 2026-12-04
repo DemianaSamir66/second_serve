@@ -145,7 +145,7 @@ class WelcomeScreen extends StatelessWidget {
                 ),
                 background: colors.primary,
                 foreground: colors.onPrimary,
-                onTap: null,
+                onTap: onEmail,
               ),
             ],
           ),

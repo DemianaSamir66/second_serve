@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:second_serve/features/auth/presentation/screens/splash_screen.dart';
+import 'package:second_serve/features/auth/presentation/screens/forget_password_screen.dart';
+import 'package:second_serve/features/auth/presentation/screens/login_screen.dart';
 import 'package:second_serve/features/auth/presentation/screens/onboarding/onboarding_screen.dart';
+import 'package:second_serve/features/auth/presentation/screens/signup_screen.dart';
+import 'package:second_serve/features/auth/presentation/screens/splash_screen.dart';
 import 'package:second_serve/features/auth/presentation/screens/welcome_screen.dart';
 
 class AppRouter {
@@ -55,8 +58,25 @@ class AppRouter {
 
     welcome: (context) => WelcomeScreen(
       onEmail: () {
-        Navigator.of(context).pushNamed(login);
+        Navigator.of(context).pushNamed(signup);
       },
     ),
+
+    signup: (context) => SignupScreen(
+      onLogin: () {
+        Navigator.of(context).pushReplacementNamed(login);
+      },
+    ),
+
+    login: (context) => LoginScreen(
+      onSignup: () {
+        Navigator.of(context).pushReplacementNamed(signup);
+      },
+      onForgotPassword: () {
+        Navigator.of(context).pushNamed(forgetPassword);
+      },
+    ),
+
+    forgetPassword: (context) => const ForgetPasswordScreen(),
   };
 }
