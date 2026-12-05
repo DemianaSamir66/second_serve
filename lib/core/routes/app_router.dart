@@ -7,6 +7,10 @@ import 'package:second_serve/features/auth/presentation/screens/signup_screen.da
 import 'package:second_serve/features/auth/presentation/screens/splash_screen.dart';
 import 'package:second_serve/features/auth/presentation/screens/welcome_screen.dart';
 import 'package:second_serve/features/user/presentation/screens/user_main_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/about/about_us_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/about/contact_us_screen.dart';
+
+
 
 class AppRouter {
   AppRouter._();
@@ -85,7 +89,16 @@ class AppRouter {
     ),
 
     forgetPassword: (context) => const ForgetPasswordScreen(),
-
     userMain: (context) => const UserMainScreen(),
+
+    aboutUs: (context) => AboutUsScreen(
+      onButtonTap: () {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          userMain,
+              (route) => false,
+        );
+      },
+    ),
+    contactUs: (context) => const ContactUsScreen(),
   };
 }

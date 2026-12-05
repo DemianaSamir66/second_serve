@@ -92,6 +92,63 @@ class ApiServices {
     });
   }
 
+  //notifications
+  //  الباك: غيّري المسار حسب الـ endpoint الحقيقي
+  static Future<Map<String, dynamic>> getNotifications({
+    required String token,
+  }) {
+    return _get('/notifications', token: token);
+  }
+
+//  الباك: غيّري المسار والـ method حسب اللي هيتفقوا عليه
+  static Future<Map<String, dynamic>> markNotificationRead({
+    required String token,
+    required String id,
+  }) {
+    return _patch('/notifications/$id/read', token: token);
+  }
+
+  static Future<Map<String, dynamic>> _get(
+      String path, {
+        required String token,
+      }) async {
+    try {
+      final response = await http
+          .get(
+        Uri.parse('${ApiConfig.baseUrl}$path'),
+        headers: authHeaders(token),
+      )
+          .timeout(ApiConfig.timeout);
+      return _handle(response);
+    } on TimeoutException {
+      throw const ApiException(
+          'The server took too long to respond. Please try again.');
+    } on http.ClientException {
+      throw const ApiException(
+          'Could not connect to the server. Check your connection.');
+    }
+  }
+
+  static Future<Map<String, dynamic>> _patch(
+      String path, {
+        required String token,
+      }) async {
+    try {
+      final response = await http
+          .patch(
+        Uri.parse('${ApiConfig.baseUrl}$path'),
+        headers: authHeaders(token),
+      )
+          .timeout(ApiConfig.timeout);
+      return _handle(response);
+    } on TimeoutException {
+      throw const ApiException(
+          'The server took too long to respond. Please try again.');
+    } on http.ClientException {
+      throw const ApiException(
+          'Could not connect to the server. Check your connection.');
+    }
+  }
   // Headers for protected API requests
   static Map<String, String> authHeaders(String token) => {
     'Content-Type': 'application/json',

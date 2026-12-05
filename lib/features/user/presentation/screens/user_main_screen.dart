@@ -4,6 +4,9 @@ import 'package:second_serve/core/constants/app_icons.dart';
 import 'package:second_serve/core/widgets/custom_bottom_nav_bar.dart';
 import 'package:second_serve/features/user/presentation/screens/home/home_screen.dart';
 import 'package:second_serve/features/user/presentation/screens/impact/impact_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/notifications/notifications_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/orders/cart_screen.dart';
+
 class UserMainScreen extends StatefulWidget {
   const UserMainScreen({super.key});
 
@@ -19,11 +22,11 @@ class _UserMainScreenState extends State<UserMainScreen> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [
-          HomeScreen(),
-          ImpactScreen(),
-          Center(child: Text('Notification (coming soon)')),
-          Center(child: Text('My Cart (coming soon)')),
+        children: [
+          const HomeScreen(),
+          const ImpactScreen(),
+          NotificationsScreen(onBack: () => setState(() => _index = 0)),
+          const CartScreen(),
         ],
       ),
       bottomNavigationBar: CustomBottomNavBar(
