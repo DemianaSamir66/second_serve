@@ -1,25 +1,25 @@
 
-
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+
 import 'package:second_serve/core/theme/app_colors.dart';
 import 'package:second_serve/core/theme/text_styles.dart';
 
 class SuccessDialog extends StatelessWidget {
-  final String title;
-  final String message;
-  final String actionLabel;
+  final String? title;
+  final String? message;
+  final String? actionLabel;
   final VoidCallback? onAction;
   final IconData icon;
 
   const SuccessDialog({
     super.key,
-    required this.title,
-    required this.message,
-    this.actionLabel = 'Back to Home',
+    this.title,
+    this.message,
+    this.actionLabel,
     this.onAction,
     this.icon = Icons.check_rounded,
   });
-
 
   static Future<void> show(
       BuildContext context, {
@@ -51,7 +51,9 @@ class SuccessDialog extends StatelessWidget {
       backgroundColor: colors.surface,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
         child: Column(
@@ -64,44 +66,59 @@ class SuccessDialog extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: colors.primary,
               ),
-              child: Icon(icon, size: 24, color: colors.onPrimary),
+              child: Icon(
+                icon,
+                size: 24,
+                color: colors.onPrimary,
+              ),
             ),
+
             const SizedBox(height: 16),
+
             Text(
-              title,
+              title ?? 'payment_success_title'.tr(),
               textAlign: TextAlign.center,
               style: AppTextStyles.headline(context).copyWith(
                 fontSize: 20,
                 color: colors.primaryDark,
               ),
             ),
+
             const SizedBox(height: 12),
+
             Text(
-              message,
+              message ?? 'payment_success_description'.tr(),
               textAlign: TextAlign.center,
               style: AppTextStyles.bodySmall(context).copyWith(
                 color: colors.textSecondary,
                 height: 1.5,
               ),
             ),
-            const SizedBox(height: 20),
-            InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () {
-                Navigator.of(context).pop();
-                onAction?.call();
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Text(
-                  actionLabel,
-                  style: AppTextStyles.label(context).copyWith(
-                    color: colors.accent,
-                    fontWeight: FontWeight.w600,
+
+            if (actionLabel != null) ...[
+              const SizedBox(height: 20),
+
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  onAction?.call();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    actionLabel!,
+                    style: AppTextStyles.label(context).copyWith(
+                      color: colors.accent,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),

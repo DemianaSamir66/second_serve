@@ -147,5 +147,18 @@
   "add_card_preview_name": "اسم صاحب البطاقة",
   "add_card_preview_expiry": "تاريخ الانتهاء",
   "add_card_fill_fields": "من فضلك املأ جميع الحقول",
-  "add_card_preview_message": "معاينة فقط - لم يتم حفظ البطاقة"
+  "add_card_preview_message": "معاينة فقط - لم يتم حفظ البطاقة",
+
+  "payment_success_title": "تم الدفع\nبنجاح!",
+  "payment_success_description": "شكرًا لمساهمتك في\nالحد من هدر الطعام.",
+
+  "review_title": "التقييم",
+  "review_leave_title": "اترك تقييمًا",
+  "review_description": "يسعدنا معرفة رأيك في وجبتك.",
+  "review_comment_title": "اترك لنا تعليقك!",
+  "review_comment_hint": "اكتب تقييمك...",
+  "review_cancel": "إلغاء",
+  "review_submit": "إرسال",
+  "review_rating_required": "من فضلك اختر التقييم",
+  "review_rating_semantics": "التقييم {rating} من 5 نجوم"
 }

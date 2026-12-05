@@ -1,4 +1,5 @@
 
+
 {
   "skip": "Skip",
   "splash_tagline_start": "Rescue Food, ",
@@ -147,5 +148,18 @@
   "add_card_preview_name": "CARD HOLDER",
   "add_card_preview_expiry": "EXPIRES",
   "add_card_fill_fields": "Please fill in all fields",
-  "add_card_preview_message": "Preview only - card is not saved yet"
+  "add_card_preview_message": "Preview only - card is not saved yet",
+
+  "payment_success_title": "Payment\nSuccessfully!",
+  "payment_success_description": "Thank you for your contribution to\nreducing food waste.",
+
+  "review_title": "Review",
+  "review_leave_title": "Leave a Review",
+  "review_description": "We'd love to know what you think of your meal.",
+  "review_comment_title": "Leave us your comment!",
+  "review_comment_hint": "Write Review...",
+  "review_cancel": "Cancel",
+  "review_submit": "Submit",
+  "review_rating_required": "Please select a rating",
+  "review_rating_semantics": "Rate {rating} out of 5 stars"
 }
