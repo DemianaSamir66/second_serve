@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 class ApiConfig {
   ApiConfig._();
 
-  // Android Emulator: للوصول إلى السيرفر الموجود على الكمبيوتر
-  static const String baseUrl = 'http://10.0.2.2:3000';
+  // Production Backend URL
+  static const String baseUrl =
+      'https://tidy-lavender-scorpion-39.hostingersite.com';
 
   static const Duration timeout = Duration(seconds: 15);
 }
@@ -69,7 +70,7 @@ class ApiServices {
     });
   }
 
-  // Forget Password: send reset link to email
+  // Forget Password
   static Future<Map<String, dynamic>> forgetPassword({
     required String email,
   }) {
