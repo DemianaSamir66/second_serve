@@ -46,7 +46,7 @@ class ApiServices {
       'email': email,
       'password': password,
       'cPassword': cPassword,
-      'role': 'Customer',
+      'role': 'consumer',
     });
   }
 

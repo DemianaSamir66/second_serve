@@ -73,7 +73,9 @@ class _IndividualSignupFormState extends State<IndividualSignupForm> {
         password: _passwordController.text,
         cPassword: _confirmController.text,
       );
+
       if (!mounted) return;
+
       await SuccessDialog.show(
         context,
         title: 'signup_check_email_title'.tr(),
@@ -84,9 +86,22 @@ class _IndividualSignupFormState extends State<IndividualSignupForm> {
       );
     } on ApiException catch (e) {
       if (!mounted) return;
+
       final message =
       e.fieldErrors.isNotEmpty ? e.fieldErrors.values.first : e.message;
-      final alreadyExists = e.message.toLowerCase().contains('already exist');
+
+      final allErrors = [
+        e.message,
+        ...e.fieldErrors.values,
+      ].join(' ').toLowerCase();
+
+      final alreadyExists =
+          allErrors.contains('already exist') ||
+              allErrors.contains('email already') ||
+              allErrors.contains('email is already') ||
+              allErrors.contains('email exists') ||
+              allErrors.contains('email is ready exit');
+
       _showMessage(message, offerLogin: alreadyExists);
     } finally {
       if (mounted) setState(() => _loading = false);
