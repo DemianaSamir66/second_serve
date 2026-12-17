@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:second_serve/features/auth/presentation/screens/forget_password_screen.dart';
@@ -11,8 +10,13 @@ import 'package:second_serve/features/auth/presentation/screens/welcome_screen.d
 import 'package:second_serve/features/user/presentation/screens/user_main_screen.dart';
 import 'package:second_serve/features/user/presentation/screens/about/about_us_screen.dart';
 import 'package:second_serve/features/user/presentation/screens/about/contact_us_screen.dart';
-
-
+import 'package:second_serve/features/user/presentation/screens/home/food_details_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/impact/impact_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/notifications/notifications_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/orders/cart_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/orders/review_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/payment/add_card_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/payment/payment_methods_screen.dart';
 
 class AppRouter {
   AppRouter._();
@@ -57,41 +61,63 @@ class AppRouter {
 
   static final Map<String, WidgetBuilder> routes = {
     splash: (context) => SplashScreen(
-      onFinished: () {
-        Navigator.of(context).pushReplacementNamed(onboarding);
-      },
+      onFinished: () =>
+          Navigator.of(context).pushReplacementNamed(onboarding),
     ),
 
     onboarding: (context) => const OnboardingScreen(),
 
     welcome: (context) => WelcomeScreen(
-      onEmail: () {
-        Navigator.of(context).pushNamed(signup);
-      },
+      onEmail: () => Navigator.of(context).pushNamed(signup),
     ),
 
     signup: (context) => SignupScreen(
-      onLogin: () {
-        Navigator.of(context).pushReplacementNamed(login);
-      },
+      onLogin: () => Navigator.of(context).pushReplacementNamed(login),
     ),
 
     login: (context) => LoginScreen(
-      onSignup: () {
-        Navigator.of(context).pushReplacementNamed(signup);
-      },
-      onForgotPassword: () {
-        Navigator.of(context).pushNamed(forgetPassword);
-      },
+      onSignup: () => Navigator.of(context).pushReplacementNamed(signup),
+      onForgotPassword: () =>
+          Navigator.of(context).pushNamed(forgetPassword),
       onLoggedIn: (role) {
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          userMain,
-              (route) => false,
-        );
+        // مؤقتًا: كل الأدوار على userMain (شاشات الجمعية لسه فاضية).
+        // لما تجهز، نفرّق حسب role (Customer / Charity / Provider).
+        Navigator.of(context)
+            .pushNamedAndRemoveUntil(userMain, (route) => false);
       },
     ),
 
-    forgetPassword: (context) => const ForgetPasswordScreen(),
+    forgetPassword: (context) => ForgetPasswordScreen(
+      onDone: () => Navigator.of(context).pushNamed(resetPassword),
+    ),
 
+
+    resetPassword: (context) {
+      final token =
+          ModalRoute.of(context)?.settings.arguments as String? ?? '';
+
+      return ResetPasswordScreen(token: token);
+    },
+
+    // Navigator.of(context).pushNamed(AppRouter.resetPassword, arguments: token);
+    resetPassword: (context) {
+      final token =
+          ModalRoute.of(context)?.settings.arguments as String? ?? '';
+      return ResetPasswordScreen(token: token);
+    },
+
+    userMain: (context) => const UserMainScreen(),
+    foodDetails: (context) => const FoodDetailsScreen(),
+    cart: (context) =>
+        CartScreen(onBack: () => Navigator.of(context).pop()),
+    review: (context) => const ReviewScreen(),
+    paymentMethods: (context) => const PaymentMethodsScreen(),
+    addCard: (context) => const AddCardScreen(),
+    notifications: (context) => NotificationsScreen(
+      onBack: () => Navigator.of(context).pop(),
+    ),
+    impact: (context) => const ImpactScreen(),
+    aboutUs: (context) => const AboutUsScreen(),
+    contactUs: (context) => const ContactUsScreen(),
   };
 }

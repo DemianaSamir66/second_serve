@@ -161,5 +161,8 @@
   "review_cancel": "Cancel",
   "review_submit": "Submit",
   "review_rating_required": "Please select a rating",
-  "review_rating_semantics": "Rate {rating} out of 5 stars"
+  "review_rating_semantics": "Rate {rating} out of 5 stars",
+  "forget_sent_title": "Check your email",
+  "forget_sent_message": "We've sent a password reset code to your email.",
+  "forget_sent_action": "Continue"
 }

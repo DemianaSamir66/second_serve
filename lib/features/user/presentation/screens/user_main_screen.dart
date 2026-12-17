@@ -23,7 +23,7 @@ class _UserMainScreenState extends State<UserMainScreen> {
       body: IndexedStack(
         index: _index,
         children: [
-          const HomeScreen(),
+          HomeScreen(onCartTap: () => setState(() => _index = 3)),
           const ImpactScreen(),
           NotificationsScreen(onBack: () => setState(() => _index = 0)),
           const CartScreen(),

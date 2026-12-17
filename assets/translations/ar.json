@@ -160,5 +160,8 @@
   "review_cancel": "إلغاء",
   "review_submit": "إرسال",
   "review_rating_required": "من فضلك اختر التقييم",
-  "review_rating_semantics": "التقييم {rating} من 5 نجوم"
+  "review_rating_semantics": "التقييم {rating} من 5 نجوم",
+  "forget_sent_title": "تحقق من بريدك الإلكتروني",
+  "forget_sent_message": "أرسلنا رمز إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
+  "forget_sent_action": "متابعة"
 }

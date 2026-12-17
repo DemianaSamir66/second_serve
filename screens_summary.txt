@@ -1,0 +1,645 @@
+﻿
+===== lib\features\auth\presentation\screens\forget_password_screen.dart =====
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/constants/app_icons.dart';
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+import 'package:second_serve/core/utils/api_services.dart';
+import 'package:second_serve/core/utils/app_regex.dart';
+import 'package:second_serve/core/widgets/custom_button.dart';
+import 'package:second_serve/core/widgets/custom_text_field.dart';
+import 'package:second_serve/core/widgets/square_back_button.dart';
+import 'package:second_serve/core/widgets/success_dialog.dart';
+
+class ForgetPasswordScreen extends StatefulWidget {
+
+  final VoidCallback? onDone;
+
+  const ForgetPasswordScreen({super.key, this.onDone});
+
+  @override
+  State<ForgetPasswordScreen> createState() => _ForgetPasswordScreenState();
+}
+
+class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  bool _loading = false;
+
+  @override
+  void dispose() {
+
+===== lib\features\auth\presentation\screens\login_screen.dart =====
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/constants/app_icons.dart';
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+import 'package:second_serve/core/utils/api_services.dart';
+import 'package:second_serve/core/utils/app_regex.dart';
+import 'package:second_serve/core/utils/auth_storage.dart';
+import 'package:second_serve/core/widgets/custom_button.dart';
+import 'package:second_serve/core/widgets/custom_text_field.dart';
+import 'package:second_serve/core/widgets/square_back_button.dart';
+
+class LoginScreen extends StatefulWidget {
+  final VoidCallback? onSignup;
+  final VoidCallback? onForgotPassword;
+
+  /// Ø¨ÙŠØªÙ†ÙØ° Ù„Ù…Ø§ Ø§Ù„Ø¯Ø®ÙˆÙ„ ÙŠÙ†Ø¬Ø­ØŒ ÙˆØ¨ÙŠØ§Ø®Ø¯ Ù†ÙˆØ¹ Ø§Ù„Ø­Ø³Ø§Ø¨ (Customer / Charity / Provider)
+  final ValueChanged<String>? onLoggedIn;
+
+  const LoginScreen({
+    super.key,
+    this.onSignup,
+    this.onForgotPassword,
+    this.onLoggedIn,
+  });
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+
+===== lib\features\auth\presentation\screens\reset_password_screen.dart =====
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+import 'package:second_serve/core/utils/api_services.dart';
+import 'package:second_serve/core/utils/app_regex.dart';
+import 'package:second_serve/core/widgets/custom_button.dart';
+import 'package:second_serve/core/widgets/custom_text_field.dart';
+import 'package:second_serve/core/widgets/square_back_button.dart';
+
+class ResetPasswordScreen extends StatefulWidget {
+  final String token;
+
+  const ResetPasswordScreen({
+    super.key,
+    required this.token,
+  });
+
+  @override
+  State<ResetPasswordScreen> createState() =>
+      _ResetPasswordScreenState();
+}
+
+class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+===== lib\features\auth\presentation\screens\signup_screen.dart =====
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+import 'package:second_serve/core/widgets/social_login_buttons.dart';
+import 'package:second_serve/core/widgets/square_back_button.dart';
+import 'package:second_serve/features/auth/presentation/widgets/charity_signup_form.dart';
+import 'package:second_serve/features/auth/presentation/widgets/individual_signup_form.dart';
+
+class SignupScreen extends StatefulWidget {
+  final VoidCallback? onLogin;
+
+  const SignupScreen({
+    super.key,
+    this.onLogin,
+  });
+
+  @override
+  State<SignupScreen> createState() => _SignupScreenState();
+}
+
+class _SignupScreenState extends State<SignupScreen> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final isCharity = _index == 1;
+
+===== lib\features\auth\presentation\screens\splash_screen.dart =====
+import 'dart:async';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:second_serve/core/constants/app_assets.dart';
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+
+class SplashScreen extends StatefulWidget {
+  final VoidCallback onFinished;
+  final Duration duration;
+
+  const SplashScreen({
+    super.key,
+    required this.onFinished,
+    this.duration = const Duration(seconds: 5),
+  });
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _fade;
+  late final Animation<double> _scale;
+
+  Timer? _timer;
+
+  @override
+
+===== lib\features\auth\presentation\screens\welcome_screen.dart =====
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import 'package:second_serve/core/constants/app_assets.dart';
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+import 'package:second_serve/core/theme/theme_controller.dart';
+
+class WelcomeScreen extends StatelessWidget {
+  final VoidCallback? onGoogle;
+  final VoidCallback? onFacebook;
+  final VoidCallback? onEmail;
+  final VoidCallback? onThemeTap;
+  final VoidCallback? onLanguageTap;
+
+  const WelcomeScreen({
+    super.key,
+    this.onGoogle,
+    this.onFacebook,
+    this.onEmail,
+    this.onThemeTap,
+    this.onLanguageTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final size = MediaQuery.sizeOf(context);
+
+===== lib\features\auth\presentation\screens\onboarding\onboarding_screen.dart =====
+
+import 'package:flutter/material.dart';
+import 'package:second_serve/core/routes/app_router.dart';
+
+import 'onboarding1.dart';
+import 'onboarding2.dart';
+import 'onboarding3.dart';
+
+class OnboardingScreen extends StatefulWidget {
+  const OnboardingScreen({super.key});
+
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  final PageController _pageController = PageController();
+
+  int _currentPage = 0;
+
+  void _nextPage() {
+    if (_currentPage < 2) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      _finishOnboarding();
+    }
+  }
+
+===== lib\features\charity\presentation\charity_main_screen.dart =====
+
+===== lib\features\charity\presentation\screens\active_donations_screen.dart =====
+
+===== lib\features\charity\presentation\screens\charity_home_screen.dart =====
+
+===== lib\features\charity\presentation\screens\charity_impact_screen.dart =====
+
+===== lib\features\charity\presentation\screens\charity_notifications_screen.dart =====
+
+===== lib\features\charity\presentation\screens\donate_food_screen.dart =====
+
+===== lib\features\charity\presentation\screens\donation_details_screen.dart =====
+
+===== lib\features\charity\presentation\screens\remove_listing_screen.dart =====
+
+===== lib\features\shared\presentation\screens\profile\edit_profile_screen.dart =====
+
+===== lib\features\shared\presentation\screens\profile\profile_screen.dart =====
+
+===== lib\features\shared\presentation\screens\settings\notification_settings_screen.dart =====
+
+===== lib\features\shared\presentation\screens\settings\privacy_settings_screen.dart =====
+
+===== lib\features\shared\presentation\screens\settings\security_screen.dart =====
+
+===== lib\features\shared\presentation\screens\settings\settings_screen.dart =====
+
+===== lib\features\shared\presentation\screens\support\help_support_screen.dart =====
+
+===== lib\features\shared\presentation\screens\support\report_problem_screen.dart =====
+
+===== lib\features\shared\presentation\screens\support\terms_policies_screen.dart =====
+
+===== lib\features\user\presentation\main_screen.dart =====
+///////////
+
+===== lib\features\user\presentation\screens\user_main_screen.dart =====
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/constants/app_icons.dart';
+import 'package:second_serve/core/widgets/custom_bottom_nav_bar.dart';
+import 'package:second_serve/features/user/presentation/screens/home/home_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/impact/impact_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/notifications/notifications_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/orders/cart_screen.dart';
+
+class UserMainScreen extends StatefulWidget {
+  const UserMainScreen({super.key});
+
+  @override
+  State<UserMainScreen> createState() => _UserMainScreenState();
+}
+
+class _UserMainScreenState extends State<UserMainScreen> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _index,
+        children: [
+          const HomeScreen(),
+          const ImpactScreen(),
+          NotificationsScreen(onBack: () => setState(() => _index = 0)),
+          const CartScreen(),
+        ],
+
+===== lib\features\user\presentation\screens\about\about_us_screen.dart =====
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/constants/app_assets.dart';
+import 'package:second_serve/core/constants/app_icons.dart';
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+
+class AboutUsScreen extends StatelessWidget {
+  final VoidCallback? onMenuTap;
+  final VoidCallback? onProfileTap;
+  final VoidCallback? onButtonTap;
+  final String buttonLabel;
+
+  const AboutUsScreen({
+    super.key,
+    this.onMenuTap,
+    this.onProfileTap,
+    this.onButtonTap,
+    this.buttonLabel = 'Launch',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final deepGreen = isDark ? colors.navSelected : AppColors.settingsIcon;
+    final buttonColor = isDark ? colors.primary : AppColors.settingsIcon;
+
+    return Scaffold(
+      backgroundColor: colors.background,
+
+===== lib\features\user\presentation\screens\about\contact_us_screen.dart =====
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+import 'package:second_serve/core/utils/api_services.dart';
+import 'package:second_serve/core/utils/app_regex.dart';
+import 'package:second_serve/core/widgets/square_back_button.dart';
+
+class ContactUsScreen extends StatefulWidget {
+  const ContactUsScreen({super.key});
+
+  @override
+  State<ContactUsScreen> createState() => _ContactUsScreenState();
+}
+
+class _ContactUsScreenState extends State<ContactUsScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _phone = TextEditingController();
+  final _message = TextEditingController();
+
+  // ðŸ”Œ Ø§Ù„Ø¨Ø§Ùƒ: Ù‚ÙŠÙ… Ø§Ù„Ù€ subject
+  static const _subjects = [
+    'General Inquiry',
+    'Report a Problem',
+    'Partnership',
+    'Feedback',
+  ];
+  String? _subject;
+
+===== lib\features\user\presentation\screens\home\ai_search_filter_screen.dart =====
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/constants/app_icons.dart';
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+
+class AiSearchTag {
+  final String label;
+  final IconData icon;
+  final Color color;
+
+  const AiSearchTag({
+    required this.label,
+    required this.icon,
+    required this.color,
+  });
+}
+
+class AiSearchBox extends StatefulWidget {
+  final String initialQuery;
+  final List<AiSearchTag> initialTags;
+  final ValueChanged<String>? onSubmitted;
+  final void Function(double? minPrice, double? maxPrice, double? maxKm)?
+  onFiltersChanged;
+
+  const AiSearchBox({
+    super.key,
+    this.initialQuery = '',
+    this.initialTags = const [],
+    this.onSubmitted,
+
+===== lib\features\user\presentation\screens\home\food_details_screen.dart =====
+
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/app_theme.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+
+// TEMPORARY MAIN FOR PREVIEW ONLY
+void main() {
+  runApp(const FoodDetailsPreviewApp());
+}
+
+class FoodDetailsPreviewApp extends StatelessWidget {
+  const FoodDetailsPreviewApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.light,
+      home: const FoodDetailsScreen(),
+    );
+  }
+}
+
+class FoodDetailsScreen extends StatefulWidget {
+  const FoodDetailsScreen({super.key});
+
+
+===== lib\features\user\presentation\screens\home\home_screen.dart =====
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/constants/app_assets.dart';
+import 'package:second_serve/core/constants/app_icons.dart';
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+import 'package:second_serve/core/widgets/choice_chip_button.dart';
+import 'package:second_serve/core/widgets/food_item_card.dart';
+import 'package:second_serve/features/user/data/models/food_item.dart';
+import 'package:second_serve/features/user/presentation/screens/home/ai_search_filter_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  final VoidCallback? onMenuTap;
+  final VoidCallback? onCartTap;
+  final VoidCallback? onProfileTap;
+
+  const HomeScreen({
+    super.key,
+    this.onMenuTap,
+    this.onCartTap,
+    this.onProfileTap,
+  });
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  static const _filters = ['Open Now', 'Bread', 'Pastries', 'Desserts'];
+
+
+===== lib\features\user\presentation\screens\impact\impact_screen.dart =====
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/constants/app_assets.dart';
+import 'package:second_serve/core/constants/app_icons.dart';
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+import 'package:second_serve/core/widgets/achievement_badge_card.dart';
+
+Color _deepGreen(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return isDark ? AppColors.of(context).navSelected : AppColors.settingsIcon;
+}
+
+class _Badge {
+  final String title;
+  final IconData icon;
+  final bool unlocked;
+  final Color? color;
+
+  const _Badge(this.title, this.icon, this.unlocked, [this.color]);
+}
+
+class ImpactScreen extends StatelessWidget {
+  final VoidCallback? onMenuTap;
+  final VoidCallback? onProfileTap;
+  final VoidCallback? onViewAllBadges;
+  final VoidCallback? onShareTap;
+
+  const ImpactScreen({
+    super.key,
+
+===== lib\features\user\presentation\screens\notifications\notifications_screen.dart =====
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/constants/app_icons.dart';
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+import 'package:second_serve/core/utils/api_services.dart';
+import 'package:second_serve/core/widgets/notification_card.dart';
+import 'package:second_serve/features/user/data/models/notification_model.dart';
+
+class NotificationsScreen extends StatefulWidget {
+  final VoidCallback? onBack;
+  final VoidCallback? onSettingsTap;
+
+  const NotificationsScreen({super.key, this.onBack, this.onSettingsTap});
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  List<NotificationModel> _items = [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+
+===== lib\features\user\presentation\screens\orders\cart_screen.dart =====
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+
+class CartScreen extends StatefulWidget {
+  final VoidCallback? onBack;
+
+  const CartScreen({super.key, this.onBack});
+
+  @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  final List<int> quantities = [2, 1];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+
+    return Scaffold(
+      backgroundColor: colors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                child: Column(
+
+===== lib\features\user\presentation\screens\orders\review_screen.dart =====
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/app_theme.dart';
+import 'package:second_serve/core/theme/text_styles.dart';
+
+class ReviewScreen extends StatefulWidget {
+  const ReviewScreen({super.key});
+
+  @override
+  State<ReviewScreen> createState() => _ReviewScreenState();
+}
+
+class _ReviewScreenState extends State<ReviewScreen> {
+  int selectedRating = 0;
+
+  final TextEditingController commentController =
+  TextEditingController();
+
+  @override
+  void dispose() {
+    commentController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+
+===== lib\features\user\presentation\screens\payment\add_card_screen.dart =====
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/app_theme.dart';
+
+class AddCardScreen extends StatefulWidget {
+  const AddCardScreen({super.key});
+
+  @override
+  State<AddCardScreen> createState() => _AddCardScreenState();
+}
+
+class _AddCardScreenState extends State<AddCardScreen> {
+  final _nameController = TextEditingController();
+  final _numberController = TextEditingController();
+  final _expiryController = TextEditingController();
+  final _cvvController = TextEditingController();
+
+  bool _hideCvv = true;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _numberController.dispose();
+    _expiryController.dispose();
+    _cvvController.dispose();
+    super.dispose();
+  }
+
+===== lib\features\user\presentation\screens\payment\payment_methods_screen.dart =====
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
+import 'package:second_serve/core/theme/app_colors.dart';
+import 'package:second_serve/core/theme/app_theme.dart';
+
+class PaymentMethodsScreen extends StatefulWidget {
+  const PaymentMethodsScreen({super.key});
+
+  @override
+  State<PaymentMethodsScreen> createState() =>
+      _PaymentMethodsScreenState();
+}
+
+class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
+  String selectedPayment = 'mastercard';
+
+  final List<Map<String, dynamic>> paymentMethods = [
+    {
+      'id': 'cash',
+      'title': 'payment_cash',
+      'icon': Icons.money,
+    },
+    {
+      'id': 'visa',
+      'title': 'payment_visa',
+      'icon': Icons.credit_card,
+    },
+    {
