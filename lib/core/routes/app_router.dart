@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 
 import 'package:second_serve/features/auth/presentation/screens/forget_password_screen.dart';
 import 'package:second_serve/features/auth/presentation/screens/login_screen.dart';
 import 'package:second_serve/features/auth/presentation/screens/onboarding/onboarding_screen.dart';
+import 'package:second_serve/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:second_serve/features/auth/presentation/screens/signup_screen.dart';
 import 'package:second_serve/features/auth/presentation/screens/splash_screen.dart';
 import 'package:second_serve/features/auth/presentation/screens/welcome_screen.dart';
@@ -16,6 +18,7 @@ class AppRouter {
   static const login = '/login';
   static const signup = '/signup';
   static const forgetPassword = '/forget-password';
+  static const resetPassword = '/reset-password';
 
   static const userMain = '/user';
   static const aiSearchFilter = '/user/ai-search-filter';
@@ -78,5 +81,11 @@ class AppRouter {
     ),
 
     forgetPassword: (context) => const ForgetPasswordScreen(),
+
+    resetPassword: (context) {
+      final token = ModalRoute.of(context)?.settings.arguments as String?;
+
+      return ResetPasswordScreen(token: token ?? '');
+    },
   };
 }

@@ -1,4 +1,3 @@
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -12,8 +11,8 @@ import 'package:second_serve/core/widgets/custom_text_field.dart';
 import 'package:second_serve/core/widgets/success_dialog.dart';
 
 class IndividualSignupForm extends StatefulWidget {
-  /// بيودّي على Login: بيتنفذ من نافذة "افتح إيميلك"، ومن زرار Login
-  /// اللي بيظهر لو الإيميل متسجّل قبل كده
+  /// بيودّي على Login: بيتنفذ من نافذة "افتح إيميلك"، ومن رابط Login
+  /// اللي بيظهر في الشريط لو الإيميل متسجّل قبل كده
   final VoidCallback? onRegistered;
 
   const IndividualSignupForm({super.key, this.onRegistered});
@@ -40,14 +39,15 @@ class _IndividualSignupFormState extends State<IndividualSignupForm> {
     super.dispose();
   }
 
-  /// لو [offerLogin] صح، بيظهر زرار "Login" جنب الرسالة
+  /// شريط صغير بيطلع من تحت. لو [offerLogin] صح، بيظهر فيه رابط "Login"
   void _showMessage(String text, {bool offerLogin = false}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(text),
-          duration: Duration(seconds: offerLogin ? 8 : 4),
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: offerLogin ? 6 : 4),
           action: offerLogin
               ? SnackBarAction(
             label: 'signup_go_login'.tr(),
@@ -95,14 +95,17 @@ class _IndividualSignupFormState extends State<IndividualSignupForm> {
         ...e.fieldErrors.values,
       ].join(' ').toLowerCase();
 
-      final alreadyExists =
-          allErrors.contains('already exist') ||
-              allErrors.contains('email already') ||
-              allErrors.contains('email is already') ||
-              allErrors.contains('email exists') ||
-              allErrors.contains('email is ready exit');
+      final alreadyExists = allErrors.contains('already exist') ||
+          allErrors.contains('email already') ||
+          allErrors.contains('email is already') ||
+          allErrors.contains('email exists') ||
+          allErrors.contains('email is ready exit');
 
-      _showMessage(message, offerLogin: alreadyExists);
+      if (alreadyExists) {
+        _showMessage('signup_email_exists'.tr(), offerLogin: true);
+      } else {
+        _showMessage(message);
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
