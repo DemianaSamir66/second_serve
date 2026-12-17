@@ -100,7 +100,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   child: isCharity
                       ? const CharitySignupForm()
                       : IndividualSignupForm(
-                    onRegister: widget.onLogin,
+                    onRegistered: widget.onLogin,
                   ),
                 ),
               ),
