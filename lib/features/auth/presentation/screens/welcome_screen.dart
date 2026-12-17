@@ -137,7 +137,7 @@ class WelcomeScreen extends StatelessWidget {
 
 
               _AuthButton(
-                label: 'continue_with_email'.tr(),
+                label: 'sign up'.tr(),
                 leading: Icon(
                   Icons.mail_outline,
                   size: 20,

@@ -8,6 +8,11 @@ import 'package:second_serve/features/auth/presentation/screens/reset_password_s
 import 'package:second_serve/features/auth/presentation/screens/signup_screen.dart';
 import 'package:second_serve/features/auth/presentation/screens/splash_screen.dart';
 import 'package:second_serve/features/auth/presentation/screens/welcome_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/user_main_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/about/about_us_screen.dart';
+import 'package:second_serve/features/user/presentation/screens/about/contact_us_screen.dart';
+
+
 
 class AppRouter {
   AppRouter._();
@@ -78,14 +83,15 @@ class AppRouter {
       onForgotPassword: () {
         Navigator.of(context).pushNamed(forgetPassword);
       },
+      onLoggedIn: (role) {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          userMain,
+              (route) => false,
+        );
+      },
     ),
 
     forgetPassword: (context) => const ForgetPasswordScreen(),
 
-    resetPassword: (context) {
-      final token = ModalRoute.of(context)?.settings.arguments as String?;
-
-      return ResetPasswordScreen(token: token ?? '');
-    },
   };
 }

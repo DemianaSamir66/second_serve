@@ -1,33 +1,12 @@
-
-
 import 'package:flutter/material.dart';
 
 import 'package:second_serve/core/theme/app_colors.dart';
-import 'package:second_serve/core/theme/app_theme.dart';
 import 'package:second_serve/core/theme/text_styles.dart';
 
-// TEMPORARY MAIN FOR PREVIEW ONLY
-void main() {
-  runApp(const CartPreviewApp());
-}
-
-class CartPreviewApp extends StatelessWidget {
-  const CartPreviewApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.light,
-      home: const CartScreen(),
-    );
-  }
-}
-
 class CartScreen extends StatefulWidget {
-  const CartScreen({super.key});
+  final VoidCallback? onBack;
+
+  const CartScreen({super.key, this.onBack});
 
   @override
   State<CartScreen> createState() => _CartScreenState();
@@ -79,7 +58,7 @@ class _CartScreenState extends State<CartScreen> {
           borderRadius: BorderRadius.circular(13),
           child: InkWell(
             borderRadius: BorderRadius.circular(13),
-            onTap: () => Navigator.maybePop(context),
+            onTap: widget.onBack ?? () => Navigator.maybePop(context),
             child: SizedBox(
               width: 42,
               height: 42,
@@ -240,7 +219,7 @@ class _CartScreenState extends State<CartScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.10),
+            color: Colors.black.withValues(alpha: 0.10),
             blurRadius: 12,
             offset: const Offset(0, -3),
           ),
