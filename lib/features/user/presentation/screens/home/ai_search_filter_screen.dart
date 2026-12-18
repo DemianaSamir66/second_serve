@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import 'package:second_serve/core/constants/app_icons.dart';
@@ -97,7 +98,7 @@ class _AiSearchBoxState extends State<AiSearchBox> {
                       Icon(AppIcons.aiSearch, size: 14, color: colors.primary),
                       const SizedBox(width: 6),
                       Text(
-                        'AI Smart Search',
+                        'ai_search_badge'.tr(),
                         style: AppTextStyles.caption(context).copyWith(
                           color: colors.primary,
                           fontWeight: FontWeight.w600,
@@ -109,7 +110,7 @@ class _AiSearchBoxState extends State<AiSearchBox> {
                 const Spacer(),
                 Flexible(
                   child: Text(
-                    'Natural language parsed',
+                    'ai_search_parsed'.tr(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.caption(context).copyWith(
@@ -140,7 +141,7 @@ class _AiSearchBoxState extends State<AiSearchBox> {
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
                       contentPadding: EdgeInsets.zero,
-                      hintText: 'Search in natural language...',
+                      hintText: 'ai_search_hint'.tr(),
                       hintStyle: AppTextStyles.bodyMedium(context).copyWith(
                         color: colors.textSecondary,
                       ),
@@ -177,7 +178,7 @@ class _AiSearchBoxState extends State<AiSearchBox> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'Matched:',
+                    'ai_search_matched'.tr(),
                     style: AppTextStyles.caption(context).copyWith(
                       color: colors.textMuted,
                       fontWeight: FontWeight.w600,
@@ -201,15 +202,15 @@ class _AiSearchBoxState extends State<AiSearchBox> {
                 child: Column(
                   children: [
                     _FilterCard(
-                      title: 'PRICE RANGE',
+                      title: 'ai_search_price_range'.tr(),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Expanded(
                             child: _LabeledField(
-                              label: 'Minimum',
+                              label: 'ai_search_min'.tr(),
                               controller: _min,
-                              prefix: 'L.E',
+                              prefix: 'currency_egp'.tr(),
                               onChanged: (_) => _notifyFilters(),
                             ),
                           ),
@@ -222,9 +223,9 @@ class _AiSearchBoxState extends State<AiSearchBox> {
                           ),
                           Expanded(
                             child: _LabeledField(
-                              label: 'Maximum',
+                              label: 'ai_search_max'.tr(),
                               controller: _max,
-                              prefix: 'L.E',
+                              prefix: 'currency_egp'.tr(),
                               onChanged: (_) => _notifyFilters(),
                             ),
                           ),
@@ -233,12 +234,12 @@ class _AiSearchBoxState extends State<AiSearchBox> {
                     ),
                     const SizedBox(height: 12),
                     _FilterCard(
-                      title: 'DISTANCE / RADIUS',
+                      title: 'ai_search_distance'.tr(),
                       child: _LabeledField(
-                        label: 'Max Distance Radius',
+                        label: 'ai_search_max_distance'.tr(),
                         controller: _distance,
                         leadingIcon: AppIcons.location,
-                        suffix: 'km',
+                        suffix: 'unit_km'.tr(),
                         onChanged: (_) => _notifyFilters(),
                       ),
                     ),

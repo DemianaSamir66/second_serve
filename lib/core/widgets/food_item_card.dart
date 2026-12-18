@@ -1,5 +1,4 @@
-
-
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:second_serve/core/constants/app_icons.dart';
 import 'package:second_serve/core/theme/app_colors.dart';
@@ -43,12 +42,14 @@ class FoodItemCard extends StatelessWidget {
 
     final distance = _MetaItem(
       icon: AppIcons.location,
-      text: '${distanceKm.toStringAsFixed(1)}km away',
+      text: 'food_card_km_away'.tr(
+        args: [distanceKm.toStringAsFixed(1)],
+      ),
       color: colors.textMuted,
     );
     final items = _MetaItem(
       icon: AppIcons.itemsLeft,
-      text: '$itemsLeft items left',
+      text: 'food_card_items_left'.tr(args: ['$itemsLeft']),
       color: colors.primaryDark,
       bold: true,
     );
@@ -116,7 +117,7 @@ class FoodItemCard extends StatelessWidget {
                     ),
                   const SizedBox(height: 24),
                   CustomButton(
-                    text: 'Buy Now',
+                    text: 'food_card_buy_now'.tr(),
                     size: ButtonSize.compact,
                     variant:
                     featured ? ButtonVariant.primary : ButtonVariant.secondary,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:easy_localization/easy_localization.dart';
 import 'package:second_serve/core/constants/app_icons.dart';
 import 'package:second_serve/core/widgets/custom_bottom_nav_bar.dart';
 import 'package:second_serve/features/user/presentation/screens/home/home_screen.dart';
@@ -32,12 +32,13 @@ class _UserMainScreenState extends State<UserMainScreen> {
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: _index,
         onTap: (i) => setState(() => _index = i),
-        items: const [
-          NavItem(icon: AppIcons.home, label: 'Home'),
-          NavItem(icon: AppIcons.impact, label: 'Impact'),
-          NavItem(icon: AppIcons.notification, label: 'Notification'),
-          NavItem(icon: AppIcons.cart, label: 'My Cart'),
+        items: [
+          NavItem(icon: AppIcons.home, label: 'nav_home'.tr()),
+          NavItem(icon: AppIcons.impact, label: 'nav_impact'.tr()),
+          NavItem(icon: AppIcons.notification, label: 'nav_notification'.tr()),
+          NavItem(icon: AppIcons.cart, label: 'nav_cart'.tr()),
         ],
+
       ),
     );
   }

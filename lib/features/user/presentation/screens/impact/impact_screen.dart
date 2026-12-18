@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:easy_localization/easy_localization.dart';
 import 'package:second_serve/core/constants/app_assets.dart';
 import 'package:second_serve/core/constants/app_icons.dart';
 import 'package:second_serve/core/theme/app_colors.dart';

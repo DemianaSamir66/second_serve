@@ -1,4 +1,4 @@
-
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import 'package:second_serve/core/constants/app_assets.dart';
@@ -10,6 +10,7 @@ import 'package:second_serve/core/widgets/food_item_card.dart';
 import 'package:second_serve/features/user/data/models/food_item.dart';
 import 'package:second_serve/features/user/presentation/screens/home/ai_search_filter_screen.dart';
 import 'package:second_serve/core/utils/api_services.dart';
+
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onMenuTap;
   final VoidCallback? onCartTap;
@@ -27,13 +28,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _filters = [
-    'Open Now',
-    'Bread',
-    'Pastries',
-    'Desserts',
-  ];
-
   int _selectedFilter = 0;
   final Set<String> _saved = {};
 
@@ -89,6 +83,15 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
 
+    // الأسماء المعروضة بس. لو بتبعتي الـ chip للباك كفلتر،
+    // ابعتي قيمة ثابتة منفصلة مش النص المترجم.
+    final filters = [
+      'home_filter_open_now'.tr(),
+      'home_filter_bread'.tr(),
+      'home_filter_pastries'.tr(),
+      'home_filter_desserts'.tr(),
+    ];
+
     return Scaffold(
       backgroundColor: colors.background,
       body: Column(
@@ -103,12 +106,12 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
                 Text(
-                  'Rescue Food, Make a Difference.',
+                  'home_title'.tr(),
                   style: AppTextStyles.headlineLarge(context),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Discover affordable food near you and help reduce food waste.',
+                  'home_subtitle'.tr(),
                   style: AppTextStyles.body(context).copyWith(
                     color: colors.textSecondary,
                   ),
@@ -153,11 +156,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 42,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    itemCount: _filters.length,
-                    separatorBuilder: (_, __) =>
-                    const SizedBox(width: 8),
+                    itemCount: filters.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (context, i) => ChoiceChipButton(
-                      label: _filters[i],
+                      label: filters[i],
                       icon: i == 0 ? AppIcons.time : null,
                       tone: ChipTone.primary,
                       isSelected: _selectedFilter == i,
@@ -193,14 +195,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'Could not load food listings.',
+                            'home_error_message'.tr(),
                             style: AppTextStyles.body(context),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 12),
                           TextButton(
                             onPressed: _fetchListings,
-                            child: const Text('Try Again'),
+                            child: Text('home_try_again'.tr()),
                           ),
                         ],
                       ),
@@ -223,13 +225,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'No food available right now.',
+                            'home_empty_title'.tr(),
                             style: AppTextStyles.body(context),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Please check again later.',
+                            'home_empty_message'.tr(),
                             style: AppTextStyles.body(context).copyWith(
                               color: colors.textSecondary,
                             ),
@@ -238,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 12),
                           TextButton(
                             onPressed: _fetchListings,
-                            child: const Text('Refresh'),
+                            child: Text('home_refresh'.tr()),
                           ),
                         ],
                       ),
@@ -341,9 +343,9 @@ class _HomeHeader extends StatelessWidget {
               GestureDetector(
                 onTap: onProfileTap,
                 child: Padding(
-                  padding: const EdgeInsets.only(
-                    right: 8,
-                    left: 4,
+                  padding: const EdgeInsetsDirectional.only(
+                    end: 8,
+                    start: 4,
                   ),
                   child: ClipOval(
                     child: SizedBox(
