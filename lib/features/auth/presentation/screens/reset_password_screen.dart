@@ -1,7 +1,7 @@
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import 'package:second_serve/core/routes/app_router.dart';
 import 'package:second_serve/core/theme/app_colors.dart';
 import 'package:second_serve/core/theme/text_styles.dart';
 import 'package:second_serve/core/utils/api_services.dart';
@@ -15,24 +15,31 @@ class ResetPasswordScreen extends StatefulWidget {
 
   const ResetPasswordScreen({
     super.key,
-    required this.token,
+    this.token = '',
   });
 
   @override
-  State<ResetPasswordScreen> createState() =>
-      _ResetPasswordScreenState();
+  State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
 
+  late final TextEditingController _tokenController;
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
   bool _loading = false;
 
   @override
+  void initState() {
+    super.initState();
+    _tokenController = TextEditingController(text: widget.token);
+  }
+
+  @override
   void dispose() {
+    _tokenController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -46,19 +53,26 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       );
   }
 
+  // لو المستخدم لصق لينك كامل، ناخد آخر جزء منه (التوكن)
+  String _extractToken(String input) {
+    final text = input.trim();
+    if (!text.contains('/')) return text;
+    final uri = Uri.tryParse(text);
+    final segments =
+        uri?.pathSegments.where((s) => s.isNotEmpty).toList() ?? [];
+    return segments.isNotEmpty ? segments.last : text;
+  }
+
   Future<void> _resetPassword() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (widget.token.trim().isEmpty) {
-      _showMessage('Reset password token is missing.');
-      return;
-    }
+    final token = _extractToken(_tokenController.text);
 
     setState(() => _loading = true);
 
     try {
       await ApiServices.resetPassword(
-        token: widget.token.trim(),
+        token: token,
         newPassword: _passwordController.text,
         cPassword: _confirmPasswordController.text,
       );
@@ -68,16 +82,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       _showMessage('Password changed successfully.');
 
       Navigator.of(context).pushNamedAndRemoveUntil(
-        '/login',
+        AppRouter.login,
             (route) => false,
       );
     } on ApiException catch (e) {
       if (!mounted) return;
 
       _showMessage(
-        e.fieldErrors.isNotEmpty
-            ? e.fieldErrors.values.first
-            : e.message,
+        e.fieldErrors.isNotEmpty ? e.fieldErrors.values.first : e.message,
       );
     } catch (_) {
       if (!mounted) return;
@@ -112,24 +124,35 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         alignment: AlignmentDirectional.centerStart,
                         child: SquareBackButton(),
                       ),
-
                       const SizedBox(height: 48),
-
                       Text(
                         'Reset Password',
                         style: AppTextStyles.headlineLarge(context),
                       ),
-
                       const SizedBox(height: 8),
-
                       Text(
                         'Create a new password for your account.',
                         style: AppTextStyles.bodySmall(context).copyWith(
                           color: colors.textPrimary,
                         ),
                       ),
-
                       const SizedBox(height: 32),
+
+                      CustomTextField(
+                        label: 'Reset Code',
+                        hintText: 'Paste the code or link from your email',
+                        controller: _tokenController,
+                        suffixIcon: Icons.key_outlined,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Please enter the reset code.';
+                          }
+                          return null;
+                        },
+                        textInputAction: TextInputAction.next,
+                      ),
+
+                      const SizedBox(height: 20),
 
                       CustomTextField(
                         label: 'New Password',
@@ -151,11 +174,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           if (value == null || value.isEmpty) {
                             return 'Please confirm your password.';
                           }
-
                           if (value != _passwordController.text) {
                             return 'Passwords do not match.';
                           }
-
                           return null;
                         },
                         textInputAction: TextInputAction.done,
@@ -165,7 +186,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 ),
               ),
             ),
-
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 24, 0, 24, 32,

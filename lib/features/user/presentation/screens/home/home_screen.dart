@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import 'package:second_serve/core/constants/app_assets.dart';
@@ -8,7 +9,7 @@ import 'package:second_serve/core/widgets/choice_chip_button.dart';
 import 'package:second_serve/core/widgets/food_item_card.dart';
 import 'package:second_serve/features/user/data/models/food_item.dart';
 import 'package:second_serve/features/user/presentation/screens/home/ai_search_filter_screen.dart';
-
+import 'package:second_serve/core/utils/api_services.dart';
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onMenuTap;
   final VoidCallback? onCartTap;
@@ -26,30 +27,63 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _filters = ['Open Now', 'Bread', 'Pastries', 'Desserts'];
+  static const _filters = [
+    'Open Now',
+    'Bread',
+    'Pastries',
+    'Desserts',
+  ];
 
   int _selectedFilter = 0;
   final Set<String> _saved = {};
 
-  // داتا مؤقتة: بدّلها بالـ API. imageUrl من الـ backend (فاضي = placeholder)
-  final List<FoodItem> _items = const [
-    FoodItem(
-        id: '1', name: 'Burger Bistro', imageUrl: '', distanceKm: 1.3, itemsLeft: 5),
-    FoodItem(
-        id: '2',
-        name: 'Morning Mist Patisserie',
-        imageUrl: '',
-        distanceKm: 1.2,
-        itemsLeft: 12),
-    FoodItem(
-        id: '3', name: 'The Hearthstone', imageUrl: '', distanceKm: 2.5, itemsLeft: 3),
-    FoodItem(
-        id: '4',
-        name: 'Sweet Sunrise Bakehouse',
-        imageUrl: '',
-        distanceKm: 3.0,
-        itemsLeft: 8),
-  ];
+  List<FoodItem> _items = [];
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchListings();
+  }
+
+  // Get food listings from backend
+  Future<void> _fetchListings() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final response = await ApiServices.getListings();
+
+      final listings = response['listings'];
+
+      if (listings is! List) {
+        throw Exception('Invalid listings response.');
+      }
+
+      final loadedItems = listings.map((item) {
+        return FoodItem.fromJson(
+          Map<String, dynamic>.from(item as Map),
+        );
+      }).toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        _items = loadedItems;
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _errorMessage = error.toString();
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,12 +140,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                   onSubmitted: (query) {
-                    // TODO: ابعت الـ query للـ backend
+                    // TODO: Connect search to backend.
                   },
                   onFiltersChanged: (minPrice, maxPrice, maxKm) {
-                    // TODO: طبّق الفلاتر
+                    // TODO: Apply filters.
                   },
                 ),
+
                 const SizedBox(height: 16),
 
                 SizedBox(
@@ -119,39 +154,126 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: _filters.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (_, __) =>
+                    const SizedBox(width: 8),
                     itemBuilder: (context, i) => ChoiceChipButton(
                       label: _filters[i],
                       icon: i == 0 ? AppIcons.time : null,
                       tone: ChipTone.primary,
                       isSelected: _selectedFilter == i,
-                      onTap: () => setState(() => _selectedFilter = i),
+                      onTap: () {
+                        setState(() => _selectedFilter = i);
+                      },
                     ),
                   ),
                 ),
+
                 const SizedBox(height: 20),
 
-                for (int i = 0; i < _items.length; i++) ...[
-                  FoodItemCard(
-                    title: _items[i].name,
-                    image: _items[i].imageUrl,
-                    distanceKm: _items[i].distanceKm,
-                    itemsLeft: _items[i].itemsLeft,
-                    featured: i == 0,
-                    isSaved: _saved.contains(_items[i].id),
-                    onToggleSave: () => setState(() {
-                      final id = _items[i].id;
-                      _saved.contains(id) ? _saved.remove(id) : _saved.add(id);
-                    }),
-                    onBuy: () {
-                      // TODO:  food details / cart
-                    },
-                    onTap: () {
-                      // TODO: Navigator.pushNamed(context, AppRouter.foodDetails)
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                ],
+                // Loading State
+                if (_isLoading)
+                  const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+
+                // Error State
+                else if (_errorMessage != null)
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 40,
+                            color: Colors.red,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Could not load food listings.',
+                            style: AppTextStyles.body(context),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          TextButton(
+                            onPressed: _fetchListings,
+                            child: const Text('Try Again'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+
+                // Empty State
+                else if (_items.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 40,
+                        horizontal: 16,
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.restaurant_menu,
+                            size: 48,
+                            color: colors.textSecondary,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'No food available right now.',
+                            style: AppTextStyles.body(context),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Please check again later.',
+                            style: AppTextStyles.body(context).copyWith(
+                              color: colors.textSecondary,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          TextButton(
+                            onPressed: _fetchListings,
+                            child: const Text('Refresh'),
+                          ),
+                        ],
+                      ),
+                    )
+
+                  // Food Listings
+                  else
+                    for (int i = 0; i < _items.length; i++) ...[
+                      FoodItemCard(
+                        title: _items[i].name,
+                        image: _items[i].imageUrl,
+                        distanceKm: _items[i].distanceKm,
+                        itemsLeft: _items[i].itemsLeft,
+                        featured: i == 0,
+                        isSaved: _saved.contains(_items[i].id),
+                        onToggleSave: () {
+                          setState(() {
+                            final id = _items[i].id;
+
+                            if (_saved.contains(id)) {
+                              _saved.remove(id);
+                            } else {
+                              _saved.add(id);
+                            }
+                          });
+                        },
+                        onBuy: () {
+                          // TODO: Food details / cart.
+                        },
+                        onTap: () {
+                          // TODO: Navigate to food details.
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                    ],
               ],
             ),
           ),
@@ -166,7 +288,11 @@ class _HomeHeader extends StatelessWidget {
   final VoidCallback? onCartTap;
   final VoidCallback? onProfileTap;
 
-  const _HomeHeader({this.onMenuTap, this.onCartTap, this.onProfileTap});
+  const _HomeHeader({
+    this.onMenuTap,
+    this.onCartTap,
+    this.onProfileTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -175,17 +301,25 @@ class _HomeHeader extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
-        border: Border(bottom: BorderSide(color: colors.navBorder)),
+        border: Border(
+          bottom: BorderSide(color: colors.navBorder),
+        ),
       ),
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: 6,
+          ),
           child: Row(
             children: [
               IconButton(
                 onPressed: onMenuTap,
-                icon: Icon(AppIcons.menu, color: colors.textPrimary),
+                icon: Icon(
+                  AppIcons.menu,
+                  color: colors.textPrimary,
+                ),
               ),
               Expanded(
                 child: Text(
@@ -199,12 +333,18 @@ class _HomeHeader extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onCartTap,
-                icon: Icon(AppIcons.cart, color: colors.textPrimary),
+                icon: Icon(
+                  AppIcons.cart,
+                  color: colors.textPrimary,
+                ),
               ),
               GestureDetector(
                 onTap: onProfileTap,
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 8, left: 4),
+                  padding: const EdgeInsets.only(
+                    right: 8,
+                    left: 4,
+                  ),
                   child: ClipOval(
                     child: SizedBox(
                       width: 34,
@@ -214,8 +354,11 @@ class _HomeHeader extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => ColoredBox(
                           color: colors.primaryTint,
-                          child: Icon(AppIcons.profile,
-                              size: 20, color: colors.primary),
+                          child: Icon(
+                            AppIcons.profile,
+                            size: 20,
+                            color: colors.primary,
+                          ),
                         ),
                       ),
                     ),
