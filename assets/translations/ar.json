@@ -3,10 +3,10 @@
   "skip": "تخطي",
   "splash_tagline_start": "أنقذ الطعام، ",
   "splash_tagline_highlight": "واصنع فرقًا",
-  "onboarding1_title": "شارك الطعام، واصنع تأثيرًا",
+  "onboarding1_title": "شارك الطعام\nواصنع تأثيرًا",
   "onboarding1_description": "تبرع بالطعام الفائض لمن يحتاج إليه، وساهم في إحداث فرق.",
   "onboarding2_title": "ابحث عن الطعام الفائض\nبالقرب منك",
-  "onboarding2_description": "تحدث مع أذكى تقنيات الذكاء الاصطناعي، واستمتع بقوة الذكاء الاصطناعي معنا.",
+  "onboarding2_description": "تحدث مع أذكى تقنيات الذكاء الاصطناعي واستمتع بقوتها معنا.",
   "onboarding3_title": "أنقذ الطعام\nقلل الهدر",
   "onboarding3_description": "امنح الطعام الفائض فرصة ثانية\nوساعد في تقليل هدر الطعام",
   "welcome_title": "هيا نبدأ\nإنقاذ الطعام!",
@@ -67,7 +67,7 @@
   "charity_type_kitchen": "مطبخ مجتمعي",
   "charity_type_other": "أخرى",
 
-  "login_title": "أهلاً بعودتك!",
+  "login_title": "أهلًا بعودتك!",
   "login_email": "البريد الإلكتروني",
   "login_email_hint": "name@example.com",
   "login_password": "كلمة المرور",
@@ -79,12 +79,13 @@
   "login_signup": "إنشاء حساب",
 
   "forget_title": "نسيت كلمة المرور",
-  "forget_subtitle": "اختر وسيلة التواصل التي نستخدمها لإعادة تعيين كلمة المرور",
+  "forget_subtitle": "أدخلي بريدك الإلكتروني لاستلام رابط إعادة تعيين كلمة المرور.",
   "forget_email": "البريد الإلكتروني",
-  "forget_email_sub": "سيتم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني",
-  "forget_phone": "الهاتف",
-  "forget_phone_sub": "استعادة كلمة المرور عن طريق الهاتف غير متاحة حاليًا",
+  "forget_email_sub": "سيتم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
   "forget_next": "التالي",
+  "forget_sent_title": "تحقق من بريدك الإلكتروني",
+  "forget_sent_message": "أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
+  "forget_sent_action": "متابعة",
 
   "validation_required": "هذا الحقل مطلوب",
   "validation_name_length": "الاسم يجب أن يكون من 3 إلى 55 حرفًا",
@@ -128,10 +129,14 @@
   "payment_mastercard": "ماستركارد",
   "payment_paypal": "باي بال",
   "payment_no_card": "لا توجد بطاقة محفوظة",
-  "payment_no_card_description": "يمكنك إضافة بطاقة دفع وحفظها لاستخدامها لاحقًا",
-  "payment_add_new": "إضافة بطاقة جديدة",
+  "payment_no_card_selected": "لم يتم اختيار وسيلة دفع",
+  "payment_no_card_description": "يمكنك إضافة بطاقة دفع لاستخدامها في عملية الدفع.",
+  "payment_add_new": "إضافة جديدة",
   "payment_total": "الإجمالي:",
   "payment_pay_confirm": "ادفع وأكد",
+  "payment_demo_title": "عملية دفع تجريبية",
+  "payment_demo_message": "هذه معاينة فقط، ولن يتم تنفيذ أي عملية دفع حقيقية.",
+  "payment_ok": "حسنًا",
 
   "add_card_title": "إضافة بطاقة جديدة",
   "add_card_holder": "اسم صاحب البطاقة",
@@ -144,6 +149,7 @@
   "add_card_cvv_hint": "123",
   "add_card_save": "حفظ البطاقة للمدفوعات القادمة",
   "add_card_button": "إضافة البطاقة",
+  "add_card_submit": "إضافة وإتمام الدفع",
   "add_card_preview_name": "اسم صاحب البطاقة",
   "add_card_preview_expiry": "تاريخ الانتهاء",
   "add_card_fill_fields": "من فضلك املأ جميع الحقول",
@@ -151,6 +157,7 @@
 
   "payment_success_title": "تم الدفع\nبنجاح!",
   "payment_success_description": "شكرًا لمساهمتك في\nالحد من هدر الطعام.",
+  "payment_success_button": "العودة إلى الدفع",
 
   "review_title": "التقييم",
   "review_leave_title": "اترك تقييمًا",
@@ -160,8 +167,5 @@
   "review_cancel": "إلغاء",
   "review_submit": "إرسال",
   "review_rating_required": "من فضلك اختر التقييم",
-  "review_rating_semantics": "التقييم {rating} من 5 نجوم",
-  "forget_sent_title": "تحقق من بريدك الإلكتروني",
-  "forget_sent_message": "أرسلنا رمز إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
-  "forget_sent_action": "متابعة"
+  "review_rating_semantics": "التقييم {rating} من 5 نجوم"
 }

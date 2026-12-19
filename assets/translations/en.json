@@ -1,5 +1,4 @@
 
-
 {
   "skip": "Skip",
   "splash_tagline_start": "Rescue Food, ",
@@ -7,7 +6,7 @@
   "onboarding1_title": "Share Food\nMake An Impact",
   "onboarding1_description": "Donate surplus food to those who need it and make a difference.",
   "onboarding2_title": "Find Surplus\nFood Near You",
-  "onboarding2_description": "Chat With the smartest AI Future\nExperience power of AI with us",
+  "onboarding2_description": "Chat with the smartest AI and experience the power of AI with us.",
   "onboarding3_title": "Save Food\nReduce Waste",
   "onboarding3_description": "Give surplus food a second chance and\nhelp reduce food waste",
   "welcome_title": "Let's get started\nsaving food!",
@@ -50,7 +49,7 @@
   "charity_license_hint": "Enter official registration number",
   "charity_verification_required": "Verification required",
   "charity_facebook": "Facebook Link",
-  "charity_facebook_hint": "Enter facebook link",
+  "charity_facebook_hint": "Enter Facebook link",
   "charity_certificate": "Upload Registration Certificate",
   "charity_upload_title": "Tap to upload",
   "charity_upload_hint": "PDF, JPG or PNG (Max. 5MB)",
@@ -80,12 +79,13 @@
   "login_signup": "Sign Up",
 
   "forget_title": "Forgot Password",
-  "forget_subtitle": "Select which contact details should we use to reset your password",
+  "forget_subtitle": "Enter your email address to receive a password reset link.",
   "forget_email": "Email",
-  "forget_email_sub": "A password reset link will be sent to your email address",
-  "forget_phone": "Phone",
-  "forget_phone_sub": "Password recovery by phone is not available yet",
+  "forget_email_sub": "A password reset link will be sent to your email address.",
   "forget_next": "Next",
+  "forget_sent_title": "Check your email",
+  "forget_sent_message": "We've sent a password reset link to your email.",
+  "forget_sent_action": "Continue",
 
   "validation_required": "This field is required",
   "validation_name_length": "Name must be between 3 and 55 characters",
@@ -129,10 +129,14 @@
   "payment_mastercard": "Mastercard",
   "payment_paypal": "PayPal",
   "payment_no_card": "No saved card added",
-  "payment_no_card_description": "You can add a payment card and save it for later",
+  "payment_no_card_selected": "No payment method selected",
+  "payment_no_card_description": "You can add a payment card and use it for your payment.",
   "payment_add_new": "ADD NEW",
   "payment_total": "TOTAL:",
   "payment_pay_confirm": "PAY & CONFIRM",
+  "payment_demo_title": "Demo Payment",
+  "payment_demo_message": "This is a preview only. No actual payment will be processed.",
+  "payment_ok": "OK",
 
   "add_card_title": "Add New Card",
   "add_card_holder": "Card Holder Name",
@@ -145,6 +149,7 @@
   "add_card_cvv_hint": "123",
   "add_card_save": "Save card for future payments",
   "add_card_button": "ADD CARD",
+  "add_card_submit": "ADD & MAKE PAYMENT",
   "add_card_preview_name": "CARD HOLDER",
   "add_card_preview_expiry": "EXPIRES",
   "add_card_fill_fields": "Please fill in all fields",
@@ -152,6 +157,7 @@
 
   "payment_success_title": "Payment\nSuccessfully!",
   "payment_success_description": "Thank you for your contribution to\nreducing food waste.",
+  "payment_success_button": "BACK TO PAYMENT",
 
   "review_title": "Review",
   "review_leave_title": "Leave a Review",
@@ -161,8 +167,5 @@
   "review_cancel": "Cancel",
   "review_submit": "Submit",
   "review_rating_required": "Please select a rating",
-  "review_rating_semantics": "Rate {rating} out of 5 stars",
-  "forget_sent_title": "Check your email",
-  "forget_sent_message": "We've sent a password reset code to your email.",
-  "forget_sent_action": "Continue"
+  "review_rating_semantics": "Rate {rating} out of 5 stars"
 }
