@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:second_serve/core/theme/app_colors.dart';
 import 'package:second_serve/core/theme/app_theme.dart';
+import 'package:second_serve/features/user/presentation/screens/payment/add_card_screen.dart';
 
 class PaymentMethodsScreen extends StatefulWidget {
   const PaymentMethodsScreen({super.key});
@@ -16,28 +17,62 @@ class PaymentMethodsScreen extends StatefulWidget {
 class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
   String selectedPayment = 'mastercard';
 
-  final List<Map<String, dynamic>> paymentMethods = [
-    {
-      'id': 'cash',
-      'title': 'payment_cash',
-      'icon': Icons.money,
-    },
-    {
-      'id': 'visa',
-      'title': 'payment_visa',
-      'icon': Icons.credit_card,
-    },
-    {
-      'id': 'mastercard',
-      'title': 'payment_mastercard',
-      'icon': Icons.credit_card,
-    },
-    {
-      'id': 'paypal',
-      'title': 'payment_paypal',
-      'icon': Icons.account_balance_wallet,
-    },
+  static const double totalAmount = 96;
+
+  final List<Map<String, String>> paymentMethods = [
+    {'id': 'cash', 'title': 'payment_cash'},
+    {'id': 'visa', 'title': 'payment_visa'},
+    {'id': 'mastercard', 'title': 'payment_mastercard'},
+    {'id': 'paypal', 'title': 'payment_paypal'},
   ];
+
+  void _openAddCard() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const AddCardScreen(),
+      ),
+    );
+  }
+
+  void _confirmPayment() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        final colors = AppColors.of(dialogContext);
+
+        return AlertDialog(
+          backgroundColor: colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          title: Text(
+            'payment_demo_title'.tr(),
+            style: TextStyle(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          content: Text(
+            'payment_demo_message'.tr(),
+            style: TextStyle(
+              color: colors.textSecondary,
+              height: 1.5,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(
+                'payment_ok'.tr(),
+                style: TextStyle(color: colors.primary),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,18 +92,9 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                   children: [
                     const SizedBox(height: 28),
                     _buildPaymentMethods(colors),
-                    const SizedBox(height: 32),
-                    Text(
-                      'payment_no_card'.tr(),
-                      style: TextStyle(
-                        color: colors.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 28),
                     _buildEmptyCard(colors),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 18),
                     _buildAddNewButton(colors),
                     const SizedBox(height: 35),
                     _buildTotal(colors),
@@ -127,60 +153,68 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
 
   Widget _buildPaymentMethods(AppColors colors) {
     return SizedBox(
-      height: 105,
+      height: 112,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: paymentMethods.length,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final method = paymentMethods[index];
-          final isSelected = selectedPayment == method['id'];
+          final id = method['id']!;
+          final isSelected = selectedPayment == id;
 
           return GestureDetector(
             onTap: () {
               setState(() {
-                selectedPayment = method['id'];
+                selectedPayment = id;
               });
             },
-            child: Container(
+            child: SizedBox(
               width: 82,
-              padding: const EdgeInsets.symmetric(
-                vertical: 12,
-                horizontal: 8,
-              ),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? colors.primaryTint
-                    : colors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: isSelected
-                      ? colors.primary
-                      : colors.border,
-                  width: isSelected ? 1.7 : 1,
-                ),
-              ),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    method['icon'] as IconData,
-                    size: 29,
-                    color: isSelected
-                        ? colors.primary
-                        : colors.textSecondary,
+                  Container(
+                    height: 76,
+                    width: 76,
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: isSelected
+                            ? colors.accent
+                            : colors.border,
+                        width: isSelected ? 2 : 1,
+                      ),
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        _buildPaymentLogo(id),
+                        if (isSelected)
+                          Positioned(
+                            top: 2,
+                            right: 2,
+                            child: CircleAvatar(
+                              radius: 10,
+                              backgroundColor: colors.accent,
+                              child: const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 13,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 7),
                   Text(
-                    method['title'].toString().tr(),
-                    textAlign: TextAlign.center,
+                    method['title']!.tr(),
                     maxLines: 1,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: isSelected
-                          ? colors.primary
-                          : colors.textSecondary,
+                      color: colors.textPrimary,
                     ),
                   ),
                 ],
@@ -192,7 +226,79 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     );
   }
 
+  Widget _buildPaymentLogo(String id) {
+    switch (id) {
+      case 'cash':
+        return const Icon(
+          Icons.savings_outlined,
+          size: 32,
+          color: Color(0xFFE89B45),
+        );
+
+      case 'visa':
+        return const Text(
+          'VISA',
+          style: TextStyle(
+            color: Color(0xFF174A8B),
+            fontSize: 19,
+            fontWeight: FontWeight.w900,
+            fontStyle: FontStyle.italic,
+          ),
+        );
+
+      case 'mastercard':
+        return SizedBox(
+          width: 43,
+          height: 30,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 2,
+                child: Container(
+                  width: 27,
+                  height: 27,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFEB001B),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 2,
+                child: Container(
+                  width: 27,
+                  height: 27,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF79E1B),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+      case 'paypal':
+        return const Text(
+          'PayPal',
+          style: TextStyle(
+            color: Color(0xFF003087),
+            fontSize: 17,
+            fontWeight: FontWeight.w900,
+            fontStyle: FontStyle.italic,
+          ),
+        );
+
+      default:
+        return const Icon(Icons.credit_card);
+    }
+  }
+
   Widget _buildEmptyCard(AppColors colors) {
+    final selectedMethod = paymentMethods.firstWhere(
+          (method) => method['id'] == selectedPayment,
+    );
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -221,7 +327,11 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
           ),
           const SizedBox(height: 17),
           Text(
-            'payment_no_card'.tr(),
+            'payment_no_card_selected'.tr(
+              namedArgs: {
+                'method': selectedMethod['title']!.tr(),
+              },
+            ),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: colors.textPrimary,
@@ -249,13 +359,11 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       width: double.infinity,
       height: 52,
       child: OutlinedButton(
-        onPressed: () {
-          // سيتم ربط الزر بشاشة Add Card لاحقًا.
-        },
+        onPressed: _openAddCard,
         style: OutlinedButton.styleFrom(
-          foregroundColor: colors.primary,
+          foregroundColor: colors.accent,
           side: BorderSide(
-            color: colors.primary,
+            color: colors.accent,
             width: 1.4,
           ),
           shape: RoundedRectangleBorder(
@@ -286,10 +394,10 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
           ),
         ),
         Text(
-          '—',
+          'L.E ${totalAmount.toStringAsFixed(0)}',
           style: TextStyle(
             color: colors.textPrimary,
-            fontSize: 18,
+            fontSize: 24,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -302,18 +410,17 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       width: double.infinity,
       height: 54,
       child: ElevatedButton(
-        onPressed: null,
+        onPressed: _confirmPayment,
         style: ElevatedButton.styleFrom(
-          backgroundColor: colors.primary,
-          disabledBackgroundColor: colors.primary,
-          disabledForegroundColor: Colors.white,
+          backgroundColor: colors.primaryDark,
+          foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: const Text(
-          'PAY & CONFIRM',
-          style: TextStyle(
+        child: Text(
+          'payment_pay_confirm'.tr(),
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -325,7 +432,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
 }
 
 // Preview only.
-// احذفي الجزء ده عند تشغيل الشاشة من main.dart الأساسي.
+// احذفي main والـ Preview عند تشغيل التطبيق الأساسي.
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -353,6 +460,8 @@ class PaymentPreviewApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,
       locale: context.locale,

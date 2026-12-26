@@ -1,4 +1,5 @@
 
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -39,11 +40,9 @@ class _AddCardScreenState extends State<AddCardScreen> {
         child: Column(
           children: [
             _buildHeader(colors),
-
             Expanded(
               child: Column(
                 children: [
-                  // Scrollable card fields
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -52,10 +51,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                         children: [
                           const SizedBox(height: 25),
 
-                          _buildLabel(
-                            'add_card_holder'.tr(),
-                            colors,
-                          ),
+                          _buildLabel('add_card_holder'.tr(), colors),
                           const SizedBox(height: 9),
                           _buildTextField(
                             controller: _nameController,
@@ -66,10 +62,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
 
                           const SizedBox(height: 20),
 
-                          _buildLabel(
-                            'add_card_number'.tr(),
-                            colors,
-                          ),
+                          _buildLabel('add_card_number'.tr(), colors),
                           const SizedBox(height: 9),
                           _buildTextField(
                             controller: _numberController,
@@ -105,9 +98,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                                   ],
                                 ),
                               ),
-
                               const SizedBox(width: 15),
-
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment:
@@ -146,14 +137,12 @@ class _AddCardScreenState extends State<AddCardScreen> {
                               ),
                             ],
                           ),
-
                           const SizedBox(height: 20),
                         ],
                       ),
                     ),
                   ),
 
-                  // Fixed bottom payment button
                   Padding(
                     padding: const EdgeInsets.fromLTRB(22, 12, 22, 18),
                     child: SizedBox(
@@ -169,9 +158,9 @@ class _AddCardScreenState extends State<AddCardScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
-                          'ADD & MAKE PAYMENT',
-                          style: TextStyle(
+                        child: Text(
+                          'add_card_submit'.tr(),
+                          style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
@@ -214,9 +203,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
               ),
             ),
           ),
-
           const SizedBox(width: 15),
-
           Text(
             'add_card_title'.tr(),
             style: TextStyle(
@@ -313,16 +300,131 @@ class _AddCardScreenState extends State<AddCardScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('add_card_preview_message'.tr()),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const PaymentSuccessScreen(),
       ),
     );
   }
 }
 
-// Preview only.
-// احذفي main و PaymentPreviewApp عند دمج الشاشة في التطبيق الأساسي.
+// ==========================================
+// PAYMENT SUCCESS SCREEN
+// ==========================================
+
+class PaymentSuccessScreen extends StatelessWidget {
+  const PaymentSuccessScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+
+    return Scaffold(
+      backgroundColor: colors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: Column(
+            children: [
+              const Spacer(),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 35,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: colors.border),
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 82,
+                      height: 82,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF176B35),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check_circle,
+                        color: Colors.white,
+                        size: 48,
+                      ),
+                    ),
+
+                    const SizedBox(height: 30),
+
+                    Text(
+                      'payment_success_title'.tr(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: colors.textPrimary,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    Text(
+                      'payment_success_description'.tr(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 14,
+                        height: 1.6,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const Spacer(),
+
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.popUntil(
+                      context,
+                          (route) => route.isFirst,
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colors.primaryDark,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(
+                    'payment_success_button'.tr(),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 25),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// TEMPORARY PREVIEW MAIN
+// ==========================================
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -350,6 +452,8 @@ class PaymentPreviewApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,
       locale: context.locale,
