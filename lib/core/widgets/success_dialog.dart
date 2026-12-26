@@ -23,9 +23,9 @@ class SuccessDialog extends StatelessWidget {
 
   static Future<void> show(
       BuildContext context, {
-        required String title,
-        required String message,
-        String actionLabel = 'Back to Home',
+        String? title,
+        String? message,
+        String? actionLabel,
         VoidCallback? onAction,
         IconData icon = Icons.check_rounded,
       }) {
@@ -60,31 +60,32 @@ class SuccessDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: colors.primary,
+                color: Color(0xFF176B35),
               ),
               child: Icon(
                 icon,
-                size: 24,
-                color: colors.onPrimary,
+                size: 38,
+                color: Colors.white,
               ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
 
             Text(
               title ?? 'payment_success_title'.tr(),
               textAlign: TextAlign.center,
               style: AppTextStyles.headline(context).copyWith(
-                fontSize: 20,
-                color: colors.primaryDark,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: colors.textPrimary,
               ),
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
 
             Text(
               message ?? 'payment_success_description'.tr(),
@@ -92,6 +93,7 @@ class SuccessDialog extends StatelessWidget {
               style: AppTextStyles.bodySmall(context).copyWith(
                 color: colors.textSecondary,
                 height: 1.5,
+                fontSize: 14,
               ),
             ),
 
