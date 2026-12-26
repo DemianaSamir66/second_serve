@@ -4,21 +4,24 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'package:second_serve/core/utils/auth_storage.dart';
+
 class ApiConfig {
   ApiConfig._();
 
-  // Production Backend URL
+  /// Production Backend URL
   static const String baseUrl =
       'https://tidy-lavender-scorpion-39.hostingersite.com';
 
-  static const Duration timeout = Duration(seconds: 15);
+  /// السيرفر ممكن يحتاج وقت لو كان نايم.
+  static const Duration timeout = Duration(seconds: 30);
 }
 
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
 
-  // Validation errors: field name and its message
+  /// اسم الحقل ورسالة الخطأ الخاصة به.
   final Map<String, String> fieldErrors;
 
   const ApiException(
@@ -34,7 +37,12 @@ class ApiException implements Exception {
 class ApiServices {
   ApiServices._();
 
-  // Customer Sign Up
+  // =====================================================
+  // AUTH - Requests without Token
+  // =====================================================
+
+  /// POST /auth
+  /// Customer Sign Up
   static Future<Map<String, dynamic>> signUpCustomer({
     required String userName,
     required String email,
@@ -46,11 +54,11 @@ class ApiServices {
       'email': email,
       'password': password,
       'cPassword': cPassword,
-      'role': 'consumer',
+      'role': 'Customer',
     });
   }
 
-  // Login
+  /// POST /auth/login
   static Future<Map<String, dynamic>> login({
     required String email,
     required String password,
@@ -61,7 +69,7 @@ class ApiServices {
     });
   }
 
-  // Resend Email Confirmation
+  /// POST /auth/resendConfirm
   static Future<Map<String, dynamic>> resendConfirm({
     required String email,
   }) {
@@ -70,7 +78,7 @@ class ApiServices {
     });
   }
 
-  // Forget Password
+  /// POST /auth/forget
   static Future<Map<String, dynamic>> forgetPassword({
     required String email,
   }) {
@@ -79,7 +87,7 @@ class ApiServices {
     });
   }
 
-  // Reset Password
+  /// POST /auth/reset/:token
   static Future<Map<String, dynamic>> resetPassword({
     required String token,
     required String newPassword,
@@ -93,28 +101,74 @@ class ApiServices {
     });
   }
 
-  // Get Listings (Public API - Home Screen)
+  // =====================================================
+  // USER - Protected Requests
+  // =====================================================
+
+  /// GET /user/profile
+  /// بيانات المستخدم الحالي.
+  static Future<Map<String, dynamic>> getProfile() {
+    return _authed('GET', '/user/profile');
+  }
+
+  /// POST /auth/logout
+  static Future<Map<String, dynamic>> logout() {
+    return _authed('POST', '/auth/logout');
+  }
+
+  // =====================================================
+  // LISTINGS - Public API
+  // =====================================================
+
+  /// GET /listings
+  /// عرض المنتجات في Home Screen.
   static Future<Map<String, dynamic>> getListings() {
     return _getPublic('/listings');
   }
 
-  // Notifications (Protected API)
+  // =====================================================
+  // NOTIFICATIONS - Protected API
+  // =====================================================
+
+  /// GET /notifications
+  /// جلب الإشعارات.
   static Future<Map<String, dynamic>> getNotifications({
     required String token,
   }) {
     return _get('/notifications', token: token);
   }
 
-  // Mark Notification as Read
+  /// PATCH /notifications/:id/read
+  /// تحديد الإشعار كمقروء.
   static Future<Map<String, dynamic>> markNotificationRead({
     required String token,
     required String id,
   }) {
-    return _patch('/notifications/$id/read', token: token);
+    final encodedId = Uri.encodeComponent(id);
+
+    return _patch(
+      '/notifications/$encodedId/read',
+      token: token,
+    );
   }
 
-  // Public GET request (No Token Required)
-  static Future<Map<String, dynamic>> _getPublic(String path) async {
+  // =====================================================
+  // AUTH HEADERS
+  // =====================================================
+
+  static Map<String, String> authHeaders(String token) => {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'Authorization': 'secondServe__ $token',
+  };
+
+  // =====================================================
+  // PUBLIC GET
+  // =====================================================
+
+  static Future<Map<String, dynamic>> _getPublic(
+      String path,
+      ) async {
     try {
       final response = await http
           .get(
@@ -135,11 +189,16 @@ class ApiServices {
         'Could not connect to the server. Check your connection.',
       );
     } on FormatException {
-      throw const ApiException('Invalid server response.');
+      throw const ApiException(
+        'Invalid server response.',
+      );
     }
   }
 
-  // Protected GET request
+  // =====================================================
+  // PROTECTED GET
+  // =====================================================
+
   static Future<Map<String, dynamic>> _get(
       String path, {
         required String token,
@@ -162,11 +221,16 @@ class ApiServices {
         'Could not connect to the server. Check your connection.',
       );
     } on FormatException {
-      throw const ApiException('Invalid server response.');
+      throw const ApiException(
+        'Invalid server response.',
+      );
     }
   }
 
-  // Protected PATCH request
+  // =====================================================
+  // PROTECTED PATCH
+  // =====================================================
+
   static Future<Map<String, dynamic>> _patch(
       String path, {
         required String token,
@@ -189,18 +253,85 @@ class ApiServices {
         'Could not connect to the server. Check your connection.',
       );
     } on FormatException {
-      throw const ApiException('Invalid server response.');
+      throw const ApiException(
+        'Invalid server response.',
+      );
     }
   }
 
-  // Headers for protected API requests
-  static Map<String, String> authHeaders(String token) => {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    'Authorization': 'secondServe__ $token',
-  };
+  // =====================================================
+  // PROTECTED REQUEST WITH SAVED TOKEN
+  // =====================================================
 
-  // Shared POST request handler
+  /// الطلبات التي تعتمد على Token محفوظ.
+  ///
+  /// لو السيرفر رجّع Token refreshed،
+  /// بنحفظ الـ Token الجديد ونعيد الطلب مرة واحدة.
+  static Future<Map<String, dynamic>> _authed(
+      String method,
+      String path, {
+        bool retry = true,
+      }) async {
+    final token = await AuthStorage.getToken();
+
+    if (token == null || token.isEmpty) {
+      throw const ApiException(
+        'Please login first',
+        statusCode: 401,
+      );
+    }
+
+    try {
+      final uri = Uri.parse('${ApiConfig.baseUrl}$path');
+      final headers = authHeaders(token);
+
+      final response = await (
+          method == 'GET'
+              ? http.get(uri, headers: headers)
+              : http.post(uri, headers: headers)
+      ).timeout(ApiConfig.timeout);
+
+      final data = _decode(response);
+
+      final newToken = data['token'];
+
+      if (retry &&
+          response.statusCode == 200 &&
+          data['message'] == 'Token refreshed' &&
+          newToken is String) {
+        await AuthStorage.save(
+          token: newToken,
+          role: await AuthStorage.getRole() ?? '',
+          userName: await AuthStorage.getUserName(),
+        );
+
+        return _authed(
+          method,
+          path,
+          retry: false,
+        );
+      }
+
+      return _handle(response);
+    } on TimeoutException {
+      throw const ApiException(
+        'The server took too long to respond. Please try again.',
+      );
+    } on http.ClientException {
+      throw const ApiException(
+        'Could not connect to the server. Check your connection.',
+      );
+    } on FormatException {
+      throw const ApiException(
+        'Invalid server response.',
+      );
+    }
+  }
+
+  // =====================================================
+  // SHARED POST
+  // =====================================================
+
   static Future<Map<String, dynamic>> _post(
       String path,
       Map<String, dynamic> body,
@@ -227,23 +358,42 @@ class ApiServices {
         'Could not connect to the server. Check your connection.',
       );
     } on FormatException {
-      throw const ApiException('Invalid server response.');
+      throw const ApiException(
+        'Invalid server response.',
+      );
     }
   }
 
-  // Handle API response
-  static Map<String, dynamic> _handle(http.Response response) {
-    Map<String, dynamic> data = {};
+  // =====================================================
+  // DECODE RESPONSE
+  // =====================================================
 
+  static Map<String, dynamic> _decode(
+      http.Response response,
+      ) {
     try {
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      final decoded = jsonDecode(
+        utf8.decode(response.bodyBytes),
+      );
 
       if (decoded is Map<String, dynamic>) {
-        data = decoded;
+        return decoded;
       }
     } catch (_) {
       // Response body is not valid JSON.
     }
+
+    return {};
+  }
+
+  // =====================================================
+  // HANDLE RESPONSE
+  // =====================================================
+
+  static Map<String, dynamic> _handle(
+      http.Response response,
+      ) {
+    final data = _decode(response);
 
     if (response.statusCode >= 200 &&
         response.statusCode < 300) {
@@ -251,6 +401,7 @@ class ApiServices {
     }
 
     final fieldErrors = <String, String>{};
+
     final errors = data['error'];
 
     if (errors is List) {
