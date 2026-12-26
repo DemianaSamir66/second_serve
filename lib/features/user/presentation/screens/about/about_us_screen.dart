@@ -5,6 +5,9 @@ import 'package:second_serve/core/constants/app_icons.dart';
 import 'package:second_serve/core/theme/app_colors.dart';
 import 'package:second_serve/core/theme/text_styles.dart';
 
+import '../../widgets/app_drawer.dart';
+
+
 class AboutUsScreen extends StatelessWidget {
   final VoidCallback? onMenuTap;
   final VoidCallback? onProfileTap;
@@ -28,6 +31,7 @@ class AboutUsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colors.background,
+      drawer: const AppDrawer(selected: DrawerDestination.about),
       body: Column(
         children: [
           _AboutHeader(onMenuTap: onMenuTap, onProfileTap: onProfileTap),
@@ -149,7 +153,7 @@ class _AboutHeader extends StatelessWidget {
           child: Row(
             children: [
               IconButton(
-                onPressed: onMenuTap,
+                onPressed: () => Scaffold.of(context).openDrawer(),
                 icon: Icon(AppIcons.menu, color: colors.textPrimary),
               ),
               Expanded(

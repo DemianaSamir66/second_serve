@@ -11,6 +11,7 @@ class FoodItemCard extends StatelessWidget {
   final double distanceKm;
   final int itemsLeft;
   final bool featured;
+  final bool selected;
   final bool isSaved;
   final VoidCallback? onToggleSave;
   final VoidCallback? onBuy;
@@ -23,6 +24,7 @@ class FoodItemCard extends StatelessWidget {
     required this.distanceKm,
     required this.itemsLeft,
     this.featured = false,
+    this.selected = false,
     this.isSaved = false,
     this.onToggleSave,
     this.onBuy,
@@ -119,9 +121,8 @@ class FoodItemCard extends StatelessWidget {
                   CustomButton(
                     text: 'food_card_buy_now'.tr(),
                     size: ButtonSize.compact,
-                    variant:
-                    featured ? ButtonVariant.primary : ButtonVariant.secondary,
-                    trailingIcon: featured ? AppIcons.next : null,
+                    variant: selected ? ButtonVariant.primary : ButtonVariant.secondary,
+                    trailingIcon: selected ? AppIcons.next : null,
                     onPressed: onBuy,
                   ),
                 ],

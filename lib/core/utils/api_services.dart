@@ -116,6 +116,16 @@ class ApiServices {
     return _authed('POST', '/auth/logout');
   }
 
+  /// GET /impact/me
+  static Future<Map<String, dynamic>> getMyImpact() {
+    return _authed('GET', '/impact/me');
+  }
+
+  /// GET /impact/global
+  static Future<Map<String, dynamic>> getGlobalImpact() {
+    return _getPublic('/impact/global');
+  }
+
   // =====================================================
   // LISTINGS - Public API
   // =====================================================

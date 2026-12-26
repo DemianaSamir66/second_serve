@@ -10,6 +10,7 @@ import 'package:second_serve/core/widgets/food_item_card.dart';
 import 'package:second_serve/features/user/data/models/food_item.dart';
 import 'package:second_serve/features/user/presentation/screens/home/ai_search_filter_screen.dart';
 import 'package:second_serve/core/utils/api_services.dart';
+import 'package:second_serve/core/routes/app_router.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onMenuTap;
@@ -34,6 +35,16 @@ class _HomeScreenState extends State<HomeScreen> {
   List<FoodItem> _items = [];
   bool _isLoading = true;
   String? _errorMessage;
+
+  int _selectedIndex = 0;
+
+  void _openDetails(int index) {
+    setState(() => _selectedIndex = index);
+    Navigator.of(context).pushNamed(
+      AppRouter.foodDetails,
+      arguments: _items[index],
+    );
+  }
 
   @override
   void initState() {
@@ -255,6 +266,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         distanceKm: _items[i].distanceKm,
                         itemsLeft: _items[i].itemsLeft,
                         featured: i == 0,
+                        selected: i == _selectedIndex,
                         isSaved: _saved.contains(_items[i].id),
                         onToggleSave: () {
                           setState(() {
@@ -267,12 +279,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             }
                           });
                         },
-                        onBuy: () {
-                          // TODO: Food details / cart.
-                        },
-                        onTap: () {
-                          // TODO: Navigate to food details.
-                        },
+                        onBuy: () => _openDetails(i),
+                        onTap: () => _openDetails(i),
                       ),
                       const SizedBox(height: 16),
                     ],
