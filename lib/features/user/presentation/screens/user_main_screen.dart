@@ -8,6 +8,9 @@ import 'package:second_serve/core/theme/app_colors.dart';
 import 'package:second_serve/core/theme/text_styles.dart';
 import 'package:second_serve/core/utils/api_services.dart';
 import 'package:second_serve/core/utils/auth_storage.dart';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:second_serve/core/constants/app_icons.dart';
 import 'package:second_serve/core/widgets/custom_bottom_nav_bar.dart';
 
 import 'package:second_serve/features/user/presentation/screens/home/home_screen.dart';
@@ -102,6 +105,7 @@ class _UserMainScreenState extends State<UserMainScreen> {
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: _index,
         onTap: (i) => setState(() => _index = i),
+
         items: const [
           NavItem(icon: Icons.home_outlined, label: 'Home'),
           NavItem(icon: Icons.eco_outlined, label: 'Impact'),
@@ -110,7 +114,14 @@ class _UserMainScreenState extends State<UserMainScreen> {
             label: 'Notification',
           ),
           NavItem(icon: Icons.shopping_cart_outlined, label: 'My Cart'),
+
+        items: [
+          NavItem(icon: AppIcons.home, label: 'nav_home'.tr()),
+          NavItem(icon: AppIcons.impact, label: 'nav_impact'.tr()),
+          NavItem(icon: AppIcons.notification, label: 'nav_notification'.tr()),
+          NavItem(icon: AppIcons.cart, label: 'nav_cart'.tr()),
         ],
+
       ),
     );
   }
