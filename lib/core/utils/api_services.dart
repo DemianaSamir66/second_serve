@@ -1,4 +1,5 @@
 
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -9,11 +10,11 @@ import 'package:second_serve/core/utils/auth_storage.dart';
 class ApiConfig {
   ApiConfig._();
 
-  /// Production Backend URL
+  // Production Backend URL
   static const String baseUrl =
       'https://tidy-lavender-scorpion-39.hostingersite.com';
 
-  /// السيرفر ممكن يحتاج وقت لو كان نايم.
+  // السيرفر ممكن يحتاج وقت لو كان نايم.
   static const Duration timeout = Duration(seconds: 30);
 }
 
@@ -21,7 +22,7 @@ class ApiException implements Exception {
   final String message;
   final int? statusCode;
 
-  /// اسم الحقل ورسالة الخطأ الخاصة به.
+  // اسم الحقل ورسالة الخطأ الخاصة به.
   final Map<String, String> fieldErrors;
 
   const ApiException(
@@ -41,8 +42,8 @@ class ApiServices {
   // AUTH - Requests without Token
   // =====================================================
 
-  /// POST /auth
-  /// Customer Sign Up
+  // POST /auth
+  // Customer Sign Up
   static Future<Map<String, dynamic>> signUpCustomer({
     required String userName,
     required String email,
@@ -54,11 +55,11 @@ class ApiServices {
       'email': email,
       'password': password,
       'cPassword': cPassword,
-      'role': 'Customer',
+      'role': 'consumer',
     });
   }
 
-  /// POST /auth/login
+  // POST /auth/login
   static Future<Map<String, dynamic>> login({
     required String email,
     required String password,
@@ -69,7 +70,7 @@ class ApiServices {
     });
   }
 
-  /// POST /auth/resendConfirm
+  // POST /auth/resendConfirm
   static Future<Map<String, dynamic>> resendConfirm({
     required String email,
   }) {
@@ -78,7 +79,7 @@ class ApiServices {
     });
   }
 
-  /// POST /auth/forget
+  // POST /auth/forget
   static Future<Map<String, dynamic>> forgetPassword({
     required String email,
   }) {
@@ -87,7 +88,7 @@ class ApiServices {
     });
   }
 
-  /// POST /auth/reset/:token
+  // POST /auth/reset/:token
   static Future<Map<String, dynamic>> resetPassword({
     required String token,
     required String newPassword,
@@ -105,13 +106,13 @@ class ApiServices {
   // USER - Protected Requests
   // =====================================================
 
-  /// GET /user/profile
-  /// بيانات المستخدم الحالي.
+  // GET /user/profile
+  // بيانات المستخدم الحالي.
   static Future<Map<String, dynamic>> getProfile() {
     return _authed('GET', '/user/profile');
   }
 
-  /// POST /auth/logout
+  // POST /auth/logout
   static Future<Map<String, dynamic>> logout() {
     return _authed('POST', '/auth/logout');
   }
@@ -130,8 +131,8 @@ class ApiServices {
   // LISTINGS - Public API
   // =====================================================
 
-  /// GET /listings
-  /// عرض المنتجات في Home Screen.
+  // GET /listings
+  // عرض المنتجات في Home Screen.
   static Future<Map<String, dynamic>> getListings() {
     return _getPublic('/listings');
   }
@@ -140,16 +141,16 @@ class ApiServices {
   // NOTIFICATIONS - Protected API
   // =====================================================
 
-  /// GET /notifications
-  /// جلب الإشعارات.
+  // GET /notifications
+  // جلب الإشعارات.
   static Future<Map<String, dynamic>> getNotifications({
     required String token,
   }) {
     return _get('/notifications', token: token);
   }
 
-  /// PATCH /notifications/:id/read
-  /// تحديد الإشعار كمقروء.
+  // PATCH /notifications/:id/read
+  // تحديد الإشعار كمقروء.
   static Future<Map<String, dynamic>> markNotificationRead({
     required String token,
     required String id,
@@ -273,10 +274,10 @@ class ApiServices {
   // PROTECTED REQUEST WITH SAVED TOKEN
   // =====================================================
 
-  /// الطلبات التي تعتمد على Token محفوظ.
-  ///
-  /// لو السيرفر رجّع Token refreshed،
-  /// بنحفظ الـ Token الجديد ونعيد الطلب مرة واحدة.
+  // الطلبات التي تعتمد على Token محفوظ.
+  //
+  // لو السيرفر رجّع Token refreshed،
+  // بنحفظ الـ Token الجديد ونعيد الطلب مرة واحدة.
   static Future<Map<String, dynamic>> _authed(
       String method,
       String path, {

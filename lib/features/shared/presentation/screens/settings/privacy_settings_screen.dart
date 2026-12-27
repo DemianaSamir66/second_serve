@@ -11,11 +11,11 @@ class PrivacySettingsScreen extends StatefulWidget {
   const PrivacySettingsScreen({super.key});
 
   @override
-  State<PrivacySettingsScreen> createState() => _PrivacySettingsScreenState();
+  State<PrivacySettingsScreen> createState() =>
+      _PrivacySettingsScreenState();
 }
 
 class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
-
   bool _orgVisibility = true;
   bool _locationSharing = false;
   bool _showImpact = true;
@@ -30,41 +30,68 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: CustomAppBar(title: 'privacy_title'.tr()),
+      appBar: CustomAppBar(
+        title: 'privacy_title'.tr(),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          SectionHeader(title: 'privacy_section'.tr(), compact: true),
+          SectionHeader(
+            title: 'privacy_section'.tr(),
+            compact: true,
+          ),
+
           const SizedBox(height: 8),
+
           SettingsSwitchTile(
             icon: Icons.public,
             title: 'privacy_org_visibility'.tr(),
             subtitle: 'privacy_org_visibility_sub'.tr(),
             value: _orgVisibility,
-            onChanged: (v) => setState(() => _orgVisibility = v),
+            onChanged: (value) {
+              setState(() {
+                _orgVisibility = value;
+              });
+            },
           ),
+
           const SizedBox(height: 8),
+
           SettingsSwitchTile(
             icon: Icons.location_on_outlined,
             title: 'privacy_location'.tr(),
             subtitle: 'privacy_location_sub'.tr(),
             value: _locationSharing,
-            onChanged: (v) => setState(() => _locationSharing = v),
+            onChanged: (value) {
+              setState(() {
+                _locationSharing = value;
+              });
+            },
           ),
+
           const SizedBox(height: 8),
+
           SettingsSwitchTile(
             icon: Icons.bar_chart,
             title: 'privacy_impact'.tr(),
             subtitle: 'privacy_impact_sub'.tr(),
             value: _showImpact,
-            onChanged: (v) => setState(() => _showImpact = v),
+            onChanged: (value) {
+              setState(() {
+                _showImpact = value;
+              });
+            },
           ),
+
           const SizedBox(height: 24),
+
           Text.rich(
             TextSpan(
               style: footerStyle,
               children: [
-                TextSpan(text: 'privacy_footer_start'.tr()),
+                TextSpan(
+                  text: 'privacy_footer_start'.tr(),
+                ),
                 TextSpan(
                   text: 'privacy_footer_link'.tr(),
                   style: footerStyle.copyWith(
