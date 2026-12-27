@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'package:second_serve/core/constants/app_icons.dart';
+import 'package:second_serve/core/routes/app_router.dart';
 import 'package:second_serve/core/theme/app_colors.dart';
 import 'package:second_serve/core/theme/text_styles.dart';
 import 'package:second_serve/core/utils/api_services.dart';
@@ -30,13 +32,34 @@ class _IndividualSignupFormState extends State<IndividualSignupForm> {
   bool _agreed = false;
   bool _loading = false;
 
+  // لينكات الشروط والخصوصية
+  late final TapGestureRecognizer _termsTap;
+  late final TapGestureRecognizer _privacyTap;
+
+  @override
+  void initState() {
+    super.initState();
+    _termsTap = TapGestureRecognizer()..onTap = _openTerms;
+    _privacyTap = TapGestureRecognizer()..onTap = _openPrivacy;
+  }
+
   @override
   void dispose() {
+    _termsTap.dispose();
+    _privacyTap.dispose();
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
+  }
+
+  void _openTerms() {
+    Navigator.of(context).pushNamed(AppRouter.termsPolicies);
+  }
+
+  void _openPrivacy() {
+    Navigator.of(context).pushNamed(AppRouter.termsPolicies);
   }
 
   /// شريط صغير بيطلع من تحت. لو [offerLogin] صح، بيظهر فيه رابط "Login"
@@ -203,11 +226,13 @@ class _IndividualSignupFormState extends State<IndividualSignupForm> {
                         TextSpan(
                           text: 'terms_conditions'.tr(),
                           style: linkStyle,
+                          recognizer: _termsTap,
                         ),
                         TextSpan(text: 'terms_and'.tr()),
                         TextSpan(
                           text: 'terms_privacy'.tr(),
                           style: linkStyle,
+                          recognizer: _privacyTap,
                         ),
                       ],
                     ),

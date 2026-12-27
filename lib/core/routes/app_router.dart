@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 // Auth Screens
@@ -132,8 +131,9 @@ class AppRouter {
 
     // ---------- User ----------
 
-    userMain: (context) => const UserMainScreen(),
-
+    userMain: (context) => UserMainScreen(
+      initialIndex: ModalRoute.of(context)?.settings.arguments as int? ?? 0,
+    ),
     foodDetails: (context) => const FoodDetailsScreen(),
 
     cart: (context) => CartScreen(
@@ -180,5 +180,6 @@ class AppRouter {
     reportProblem: (context) => const ReportProblemScreen(),
 
     termsPolicies: (context) => const TermsPoliciesScreen(),
+
   };
 }

@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+
 import 'package:second_serve/core/constants/app_assets.dart';
 import 'package:second_serve/core/constants/app_icons.dart';
 import 'package:second_serve/core/theme/app_colors.dart';
 import 'package:second_serve/core/theme/text_styles.dart';
+import 'package:second_serve/core/utils/api_services.dart';
 import 'package:second_serve/core/widgets/achievement_badge_card.dart';
 
 Color _deepGreen(BuildContext context) {
@@ -11,16 +13,104 @@ Color _deepGreen(BuildContext context) {
   return isDark ? AppColors.of(context).navSelected : AppColors.settingsIcon;
 }
 
-class _Badge {
-  final String title;
-  final IconData icon;
-  final bool unlocked;
-  final Color? color;
+// ---------------------------------------------------------------------------
+// الموديل: بيقرا رد GET /impact/me (و /impact/global)
+// ---------------------------------------------------------------------------
 
-  const _Badge(this.title, this.icon, this.unlocked, [this.color]);
+double _num(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
+
+String _fmt(double v, {int digits = 0}) {
+  final text = v.toStringAsFixed(digits);
+  return digits > 0 && text.endsWith('.${'0' * digits}')
+      ? v.toStringAsFixed(0)
+      : text;
 }
 
-class ImpactScreen extends StatelessWidget {
+class _MonthPoint {
+  final int month; // 1..12
+  final double kg;
+  const _MonthPoint(this.month, this.kg);
+}
+
+class _BadgeData {
+  final String key;
+  final bool unlocked;
+  const _BadgeData(this.key, this.unlocked);
+}
+
+class _ImpactData {
+  final double foodSavedKg;
+  final int meals;
+  final double co2Kg;
+  final double carKm;
+  final double trees;
+  final double kWh;
+  final double waterL;
+  final List<_MonthPoint> monthly;
+  final List<_BadgeData> badges;
+
+  const _ImpactData({
+    required this.foodSavedKg,
+    required this.meals,
+    required this.co2Kg,
+    required this.carKm,
+    required this.trees,
+    required this.kWh,
+    required this.waterL,
+    required this.monthly,
+    required this.badges,
+  });
+
+  factory _ImpactData.fromJson(Map<String, dynamic> j) {
+    final equivalents = j['equivalents'] is Map
+        ? Map<String, dynamic>.from(j['equivalents'] as Map)
+        : <String, dynamic>{};
+
+    final monthly = <_MonthPoint>[];
+    if (j['monthly'] is List) {
+      for (final m in j['monthly'] as List) {
+        if (m is! Map) continue;
+        // 'month' جاي بصيغة 2026-12
+        final month = int.tryParse('${m['month']}'.split('-').last) ?? 0;
+        monthly.add(_MonthPoint(month, _num(m['foodSavedKg'])));
+      }
+    }
+
+    final badges = <_BadgeData>[];
+    if (j['badges'] is List) {
+      for (final b in j['badges'] as List) {
+        if (b is! Map) continue;
+        badges.add(_BadgeData('${b['key']}', b['unlocked'] == true));
+      }
+    }
+
+    return _ImpactData(
+      foodSavedKg: _num(j['foodSavedKg']),
+      meals: _num(j['meals']).toInt(),
+      co2Kg: _num(j['co2Kg']),
+      carKm: _num(equivalents['carKm']),
+      trees: _num(equivalents['trees']),
+      kWh: _num(equivalents['kWh']),
+      waterL: _num(equivalents['waterL']),
+      monthly: monthly,
+      badges: badges,
+    );
+  }
+}
+
+// الأيقونة واللون لكل شارة (حسب الـ key اللي الباك بيبعته)
+IconData _badgeIcon(String key) => switch (key) {
+  'ecoStarter' => AppIcons.eco,
+  'streak5' => AppIcons.streak,
+  'hero' => AppIcons.impact,
+  _ => Icons.lock_outline,
+};
+
+// ---------------------------------------------------------------------------
+// الشاشة
+// ---------------------------------------------------------------------------
+
+class ImpactScreen extends StatefulWidget {
   final VoidCallback? onMenuTap;
   final VoidCallback? onProfileTap;
   final VoidCallback? onViewAllBadges;
@@ -35,164 +125,264 @@ class ImpactScreen extends StatelessWidget {
   });
 
   @override
+  State<ImpactScreen> createState() => _ImpactScreenState();
+}
+
+class _ImpactScreenState extends State<ImpactScreen> {
+  // 🔌 هدف الكربون اللي شريط التقدم بيتقاس عليه (كجم). الباك مبيبعتش progress،
+  // غيّري الرقم ده لو الليدر حدد هدف تاني.
+  static const double _carbonGoalKg = 500;
+
+  _ImpactData? _me;
+  double? _globalKg;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (_me == null) setState(() => _loading = true);
+
+    try {
+      final results = await Future.wait([
+        ApiServices.getMyImpact(),
+        ApiServices.getGlobalImpact().then<Map<String, dynamic>?>((v) => v).catchError(
+              (_) => null,
+        ),
+      ]);
+
+      final mine = results[0];
+      final global = results[1];
+
+      final myImpact = mine?['impact'];
+      if (myImpact is! Map) throw Exception('Invalid impact response.');
+
+      double? globalKg;
+      final globalImpact = global?['impact'];
+      if (globalImpact is Map) {
+        globalKg = _num(globalImpact['foodSavedKg']);
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _me = _ImpactData.fromJson(Map<String, dynamic>.from(myImpact));
+        _globalKg = globalKg;
+        _error = null;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _error = 'impact_error'.tr());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  String _monthLabel(int month) =>
+      month >= 1 && month <= 12 ? 'impact_month_$month'.tr() : '';
+
+  @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final deep = _deepGreen(context);
-
-    // داتا مؤقتة: بدّلها بالـ API
-    final badges = <_Badge>[
-      _Badge('Eco Starter', AppIcons.eco, true),
-      _Badge('5 Streak', AppIcons.streak, true, colors.accent),
-      _Badge('Hero', AppIcons.impact, true, AppColors.settingsIcon),
-      const _Badge('100 lbs', Icons.lock_outline, false),
-      const _Badge('Zero Waste', Icons.lock_outline, false),
-      const _Badge('Community', Icons.lock_outline, false),
-    ];
 
     return Scaffold(
       backgroundColor: colors.background,
       body: Column(
         children: [
-          _ImpactHeader(onMenuTap: onMenuTap, onProfileTap: onProfileTap),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+          _ImpactHeader(
+            onMenuTap: widget.onMenuTap,
+            onProfileTap: widget.onProfileTap,
+          ),
+          Expanded(child: _body(colors)),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(AppColors colors) {
+    if (_loading && _me == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_me == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 40, color: Colors.red),
+              const SizedBox(height: 12),
+              Text(
+                _error ?? 'impact_error'.tr(),
+                textAlign: TextAlign.center,
+                style: AppTextStyles.body(context),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: _load,
+                child: Text('impact_retry'.tr()),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final me = _me!;
+    final deep = _deepGreen(context);
+
+    final labels = [for (final m in me.monthly) _monthLabel(m.month)];
+    final values = [for (final m in me.monthly) m.kg];
+
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+        children: [
+          if (_globalKg != null) ...[
+            _GlobalImpactCard(
+              value: _fmt(_globalKg!, digits: 1),
+              unit: 'impact_unit_kg'.tr(),
+              message: 'impact_global_message'.tr(),
+            ),
+            const SizedBox(height: 28),
+          ],
+
+          _Heading(
+            title: 'impact_dashboard_title'.tr(),
+            subtitle: 'impact_dashboard_subtitle'.tr(),
+          ),
+          const SizedBox(height: 20),
+
+          _FoodSavedCard(
+            value: _fmt(me.foodSavedKg, digits: 1),
+            unit: 'impact_unit_kg'.tr(),
+            message: 'impact_food_message'.tr(args: ['${me.meals}']),
+          ),
+          const SizedBox(height: 16),
+
+          _CarbonCard(
+            total: _fmt(me.co2Kg, digits: 1),
+            unit: 'impact_unit_kg'.tr(),
+            progress: _carbonGoalKg <= 0 ? 0 : me.co2Kg / _carbonGoalKg,
+            stats: [
+              _MiniStat(
+                icon: AppIcons.car,
+                color: colors.accentDark,
+                value: 'impact_stat_driving'.tr(args: [_fmt(me.carKm)]),
+              ),
+              _MiniStat(
+                icon: AppIcons.trees,
+                color: colors.primary,
+                value: 'impact_stat_trees'.tr(args: [_fmt(me.trees, digits: 1)]),
+              ),
+              _MiniStat(
+                icon: AppIcons.energy,
+                color: colors.accent,
+                value: 'impact_stat_energy'.tr(args: [_fmt(me.kWh)]),
+              ),
+              _MiniStat(
+                icon: AppIcons.water,
+                color: colors.textSecondary,
+                value: 'impact_stat_water'.tr(args: [_fmt(me.waterL)]),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          _TreeCard(trees: _fmt(me.trees, digits: 1)),
+          const SizedBox(height: 28),
+
+          _Heading(title: 'impact_monthly_title'.tr(), size: 24),
+          const SizedBox(height: 12),
+          _MonthlyChartCard(
+            labels: labels,
+            values: values,
+            // آخر شهر هو الشهر الحالي
+            selectedIndex: labels.isEmpty ? -1 : labels.length - 1,
+          ),
+          const SizedBox(height: 28),
+
+          _Heading(
+            title: 'impact_journey_title'.tr(),
+            size: 24,
+            actionText: 'view_all'.tr(),
+            onActionTap: widget.onViewAllBadges,
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
+            decoration: BoxDecoration(
+              color: colors.surfaceAlt,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: colors.navBorder),
+            ),
+            child: GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 8,
+              childAspectRatio: 0.8,
               children: [
-                const _GlobalImpactCard(
-                  value: '1.2M',
-                  unit: 'lbs',
-                  message:
-                  'Together, the Second Serve community has rescued enough food to feed a small city for a month.',
-                ),
-                const SizedBox(height: 28),
-
-                const _Heading(
-                  title: 'Your Impact Dashboard',
-                  subtitle:
-                  "See the difference you're making in your community.",
-                ),
-                const SizedBox(height: 20),
-
-                const _FoodSavedCard(
-                  value: '142',
-                  unit: 'lbs',
-                  message:
-                  "You've rescued enough surplus food to provide approximately 118 meals to your local community.",
-                ),
-                const SizedBox(height: 16),
-
-                _CarbonCard(
-                  total: '385',
-                  unit: 'kg',
-                  progress: 0.75,
-                  stats: [
-                    _MiniStat(
-                      icon: AppIcons.car,
-                      color: colors.accentDark,
-                      value: '~150km',
-                    ),
-                    _MiniStat(
-                      icon: AppIcons.trees,
-                      color: colors.primary,
-                      value: '12 Trees',
-                    ),
-                    _MiniStat(
-                      icon: AppIcons.energy,
-                      color: colors.accent,
-                      value: '~45kWh',
-                    ),
-                    _MiniStat(
-                      icon: AppIcons.water,
-                      color: colors.textSecondary,
-                      value: '~2k L',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                const _TreeCard(trees: 12),
-                const SizedBox(height: 28),
-
-                const _Heading(title: 'Monthly Progress', size: 24),
-                const SizedBox(height: 12),
-                const _MonthlyChartCard(
-                  labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
-                  values: [4, 7, 5, 12, 9, 6],
-                  selectedIndex: 3,
-                ),
-                const SizedBox(height: 28),
-
-                _Heading(
-                  title: 'Your Rescue Journey',
-                  size: 24,
-                  actionText: 'View All',
-                  onActionTap: onViewAllBadges,
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: colors.navBorder),
+                for (final b in me.badges)
+                  AchievementBadgeCard(
+                    title: 'impact_badge_${b.key}'.tr(),
+                    icon: b.unlocked ? _badgeIcon(b.key) : Icons.lock_outline,
+                    isUnlocked: b.unlocked,
+                    color: switch (b.key) {
+                      'streak5' => colors.accent,
+                      'hero' => AppColors.settingsIcon,
+                      _ => null,
+                    },
+                    showCard: false,
+                    size: 64,
                   ),
-                  child: GridView.count(
-                    crossAxisCount: 3,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 16,
-                    crossAxisSpacing: 8,
-                    childAspectRatio: 0.8,
-                    children: [
-                      for (final b in badges)
-                        AchievementBadgeCard(
-                          title: b.title,
-                          icon: b.icon,
-                          isUnlocked: b.unlocked,
-                          color: b.color,
-                          showCard: false,
-                          size: 64,
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton.icon(
-                    onPressed: onShareTap,
-                    icon: Icon(AppIcons.share, size: 18),
-                    label: Text(
-                      'Share My Impact',
-                      style: AppTextStyles.button(context).copyWith(
-                        color: colors.onPrimary,
-                        fontSize: 15,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: deep,
-                      foregroundColor: colors.onPrimary,
-                      elevation: 4,
-                      shadowColor: deep.withValues(alpha: 0.4),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: Text(
-                    'Inspire others to join the movement!',
-                    style: AppTextStyles.caption(context).copyWith(
-                      color: colors.textMuted,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
               ],
+            ),
+          ),
+          const SizedBox(height: 28),
+
+          SizedBox(
+            width: double.infinity,
+            height: 54,
+            child: ElevatedButton.icon(
+              onPressed: widget.onShareTap ?? () {},
+              icon: Icon(AppIcons.share, size: 18),
+              label: Text(
+                'impact_share'.tr(),
+                style: AppTextStyles.button(context).copyWith(
+                  color: colors.onPrimary,
+                  fontSize: 15,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: deep,
+                foregroundColor: colors.onPrimary,
+                elevation: 4,
+                shadowColor: deep.withValues(alpha: 0.4),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: Text(
+              'impact_share_hint'.tr(),
+              style: AppTextStyles.caption(context).copyWith(
+                color: colors.textMuted,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -243,7 +433,7 @@ class _ImpactHeader extends StatelessWidget {
               GestureDetector(
                 onTap: onProfileTap,
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 8, left: 4),
+                  padding: const EdgeInsetsDirectional.only(end: 8, start: 4),
                   child: ClipOval(
                     child: SizedBox(
                       width: 34,
@@ -418,7 +608,7 @@ class _GlobalImpactCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'GLOBAL COMMUNITY IMPACT',
+            'impact_global_label'.tr(),
             style: AppTextStyles.caption(context).copyWith(
               color: _lightGreen.withValues(alpha: 0.8),
               fontWeight: FontWeight.w600,
@@ -494,7 +684,7 @@ class _FoodSavedCard extends StatelessWidget {
           _EyebrowLabel(
             icon: AppIcons.food,
             iconColor: colors.accent,
-            text: 'TOTAL FOOD SAVED',
+            text: 'impact_total_food_saved'.tr(),
           ),
           const SizedBox(height: 10),
           Row(
@@ -591,7 +781,7 @@ class _CarbonCard extends StatelessWidget {
                 child: _EyebrowLabel(
                   icon: AppIcons.co2,
                   iconColor: colors.primary,
-                  text: 'CARBON FOOTPRINT',
+                  text: 'impact_carbon_label'.tr(),
                 ),
               ),
               Text(
@@ -624,7 +814,7 @@ class _CarbonCard extends StatelessWidget {
 }
 
 class _TreeCard extends StatelessWidget {
-  final int trees;
+  final String trees;
 
   const _TreeCard({required this.trees});
 
@@ -646,7 +836,7 @@ class _TreeCard extends StatelessWidget {
           _EyebrowLabel(
             icon: AppIcons.trees,
             iconColor: colors.accentDark,
-            text: 'TREE EQUIVALENT',
+            text: 'impact_tree_label'.tr(),
           ),
           const SizedBox(height: 6),
           Row(
@@ -654,7 +844,7 @@ class _TreeCard extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                '$trees',
+                trees,
                 style: AppTextStyles.headline(context).copyWith(
                   fontSize: 26,
                   color: colors.accentDark,
@@ -662,7 +852,7 @@ class _TreeCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'trees planted',
+                'impact_trees_planted'.tr(),
                 style: AppTextStyles.body(context).copyWith(
                   fontSize: 16,
                   color: colors.textMuted,
@@ -726,6 +916,8 @@ class _MonthlyChartCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     labels[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.caption(context).copyWith(
                       color: i == selectedIndex
                           ? colors.textPrimary
