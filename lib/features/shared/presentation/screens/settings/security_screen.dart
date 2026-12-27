@@ -1,3 +1,4 @@
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -26,7 +27,6 @@ class SecurityScreen extends StatefulWidget {
 }
 
 class _SecurityScreenState extends State<SecurityScreen> {
-
   bool _twoFactor = true;
   bool _biometric = false;
 
@@ -38,7 +38,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
       backgroundColor: colors.background,
       appBar: CustomAppBar(title: 'security_title'.tr()),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
         children: [
           Text(
             'security_heading'.tr(),
@@ -46,21 +46,23 @@ class _SecurityScreenState extends State<SecurityScreen> {
               color: colors.primary,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             'security_subtitle'.tr(),
             style: AppTextStyles.bodySmall(context).copyWith(
               color: colors.textSecondary,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
 
           // Account Security
           _SectionCard(
             icon: AppIcons.security,
             title: 'security_account'.tr(),
             children: [
-              _ChangePasswordRow(onTap: () => _showSoon(context)),
+              _ChangePasswordRow(
+                onTap: () => _showSoon(context),
+              ),
               SettingsSwitchTile(
                 icon: Icons.phonelink_lock_outlined,
                 title: 'security_2fa'.tr(),
@@ -68,17 +70,26 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     ? 'security_2fa_on'.tr()
                     : 'security_2fa_off'.tr(),
                 value: _twoFactor,
-                onChanged: (v) => setState(() => _twoFactor = v),
+                onChanged: (value) {
+                  setState(() {
+                    _twoFactor = value;
+                  });
+                },
               ),
               SettingsSwitchTile(
                 icon: Icons.fingerprint,
                 title: 'security_biometric'.tr(),
                 subtitle: 'security_biometric_sub'.tr(),
                 value: _biometric,
-                onChanged: (v) => setState(() => _biometric = v),
+                onChanged: (value) {
+                  setState(() {
+                    _biometric = value;
+                  });
+                },
               ),
             ],
           ),
+
           const SizedBox(height: 16),
 
           // Login Activity
@@ -89,15 +100,18 @@ class _SecurityScreenState extends State<SecurityScreen> {
               _DeviceRow(
                 icon: Icons.smartphone,
                 name: 'iPhone 13',
-                details: 'New York, USA • ${'security_active_now'.tr()}',
+                details:
+                'New York, USA • ${'security_active_now'.tr()}',
               ),
               _DeviceRow(
                 icon: Icons.laptop_mac,
                 name: 'MacBook Pro',
-                details: 'San Francisco, USA • ${'security_yesterday'.tr()}',
+                details:
+                'San Francisco, USA • ${'security_yesterday'.tr()}',
               ),
             ],
           ),
+
           const SizedBox(height: 16),
 
           // Advanced
@@ -111,12 +125,16 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   color: colors.textSecondary,
                 ),
               ),
+              const SizedBox(height: 12),
               SizedBox(
                 height: 44,
                 child: OutlinedButton.icon(
                   onPressed: () => _showSoon(context),
-                  icon: Icon(Icons.person_off_outlined,
-                      size: 18, color: colors.error),
+                  icon: Icon(
+                    Icons.person_off_outlined,
+                    size: 18,
+                    color: colors.error,
+                  ),
                   label: Text(
                     'security_deactivate'.tr(),
                     style: AppTextStyles.bodyMedium(context).copyWith(
@@ -125,9 +143,11 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: colors.error),
+                    side: BorderSide(
+                      color: colors.error,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(24),
                     ),
                   ),
                 ),
@@ -139,7 +159,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
     );
   }
 }
-
 
 class _SectionCard extends StatelessWidget {
   final IconData icon;
@@ -158,7 +177,7 @@ class _SectionCard extends StatelessWidget {
 
     return Material(
       color: colors.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -166,19 +185,26 @@ class _SectionCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 18, color: colors.textPrimary),
-                const SizedBox(width: 8),
+                Icon(
+                  icon,
+                  size: 19,
+                  color: colors.textPrimary,
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     title,
-                    style: AppTextStyles.subtitle(context),
+                    style: AppTextStyles.subtitle(context).copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const SizedBox(height: 8),
+            const SizedBox(height: 14),
+            for (int i = 0; i < children.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
               children[i],
             ],
           ],
@@ -191,7 +217,9 @@ class _SectionCard extends StatelessWidget {
 class _ChangePasswordRow extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _ChangePasswordRow({required this.onTap});
+  const _ChangePasswordRow({
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +232,10 @@ class _ChangePasswordRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
           child: Row(
             children: [
               Container(
@@ -212,9 +243,13 @@ class _ChangePasswordRow extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: colors.surface,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(Icons.key_outlined, size: 20, color: colors.primary),
+                child: Icon(
+                  Icons.key_outlined,
+                  size: 20,
+                  color: colors.primary,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -227,6 +262,7 @@ class _ChangePasswordRow extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    const SizedBox(height: 3),
                     Text(
                       'security_change_password_sub'.tr(),
                       style: AppTextStyles.bodySmall(context).copyWith(
@@ -236,7 +272,10 @@ class _ChangePasswordRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(AppIcons.chevronRight, color: colors.textSecondary),
+              Icon(
+                AppIcons.chevronRight,
+                color: colors.textSecondary,
+              ),
             ],
           ),
         ),
@@ -261,14 +300,21 @@ class _DeviceRow extends StatelessWidget {
     final colors = AppColors.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 12,
+      ),
       decoration: BoxDecoration(
         color: colors.surfaceAlt,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: colors.textMuted),
+          Icon(
+            icon,
+            size: 20,
+            color: colors.textMuted,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -280,6 +326,7 @@ class _DeviceRow extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                const SizedBox(height: 3),
                 Text(
                   details,
                   style: AppTextStyles.caption(context).copyWith(
